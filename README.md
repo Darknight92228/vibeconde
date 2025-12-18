@@ -31,6 +31,34 @@ Your AI Tool  →  VibeConduit (localhost:8317)  →  Your Subscriptions
 
 ## Installation
 
+### Quick Install (Recommended)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+```
+
+This will:
+- Download the latest release for your architecture
+- Install binaries to `~/.local/bin`
+- Set up a systemd user service
+
+**Options:**
+```bash
+# Custom install location
+INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+
+# Skip systemd service setup
+INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+
+# Install specific version
+VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+```
+
+**Uninstall:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/uninstall.sh | bash
+```
+
 ### From Source
 
 ```bash
@@ -139,7 +167,6 @@ amp:
   restrict_management_to_localhost: true  # Only allow Amp API from localhost
 
 logging:
-  level: "info"       # Not yet implemented
   max_lines: 1000     # In-memory log buffer size
 ```
 

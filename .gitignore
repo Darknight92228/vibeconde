@@ -1,0 +1,32 @@
+# Build outputs
+bin/
+dist/
+
+# Downloaded binary (large file, download fresh)
+assets/cli-proxy-api-plus/cli-proxy-api-plus
+
+# Keep the VERSION and config files
+!assets/cli-proxy-api-plus/VERSION
+!assets/cli-proxy-api-plus/config.yaml
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+go.work.sum
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
