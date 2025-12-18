@@ -1,0 +1,53 @@
+name: Update CLIProxyAPIPlus
+
+on:
+  schedule:
+    # Run daily at midnight UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for updates
+        id: check
+        run: |
+          # Get current version from VERSION file
+          CURRENT=$(cat assets/cli-proxy-api-plus/VERSION 2>/dev/null || echo "unknown")
+          echo "Current version: $CURRENT"
+
+          # Get latest release from GitHub API
+          LATEST=$(curl -s https://api.github.com/repos/router-for-me/CLIProxyAPIPlus/releases/latest | jq -r '.tag_name' | sed 's/^v//')
+          echo "Latest version: $LATEST"
+
+          if [ "$CURRENT" != "$LATEST" ] && [ "$LATEST" != "null" ] && [ "$CURRENT" != "unknown" ]; then
+            echo "UPDATE_AVAILABLE=true" >> $GITHUB_OUTPUT
+            echo "NEW_VERSION=$LATEST" >> $GITHUB_OUTPUT
+          else
+            echo "UPDATE_AVAILABLE=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Download new version
+        if: steps.check.outputs.UPDATE_AVAILABLE == 'true'
+        run: ./scripts/download-binary.sh
+
+      - name: Create Pull Request
+        if: steps.check.outputs.UPDATE_AVAILABLE == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update CLIProxyAPIPlus to ${{ steps.check.outputs.NEW_VERSION }}"
+          title: "Update CLIProxyAPIPlus to ${{ steps.check.outputs.NEW_VERSION }}"
+          body: |
+            Automated update of CLIProxyAPIPlus to version ${{ steps.check.outputs.NEW_VERSION }}.
+
+            Please review and test before merging.
+          branch: update-cliproxyapi-${{ steps.check.outputs.NEW_VERSION }}
+          base: main

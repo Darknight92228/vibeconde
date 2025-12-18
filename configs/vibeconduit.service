@@ -1,0 +1,20 @@
+[Unit]
+Description=VibeConduit - AI Service Proxy Daemon
+Documentation=https://github.com/anthropics/vibeconduit
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/vibeconduitd
+Restart=on-failure
+RestartSec=5
+
+# Environment
+Environment=HOME=%h
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

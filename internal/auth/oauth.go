@@ -1,0 +1,318 @@
+package auth
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"os/exec"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/rvbiljouw/vibeconduit/internal/config"
+)
+
+// LoginOptions contains options for the login flow.
+type LoginOptions struct {
+	Service ServiceType
+	Email   string // Required for Qwen
+}
+
+// LoginResult contains the result of a login attempt.
+type LoginResult struct {
+	Success     bool
+	Message     string
+	DeviceCode  string // For Copilot
+	InProgress  bool   // True if login is still in progress
+}
+
+// LoginManager handles OAuth login flows.
+type LoginManager struct {
+	mu            sync.Mutex
+	activeProcess *exec.Cmd
+	cancelFunc    context.CancelFunc
+}
+
+// NewLoginManager creates a new login manager.
+func NewLoginManager() *LoginManager {
+	return &LoginManager{}
+}
+
+// StartLogin initiates a login flow for the given service.
+func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
+
+	// Cancel any existing login process
+	if lm.cancelFunc != nil {
+		lm.cancelFunc()
+		lm.activeProcess = nil
+	}
+
+	binaryPath := config.BinaryPath()
+	if _, err := os.Stat(binaryPath); os.IsNotExist(err) {
+		return nil, fmt.Errorf("cli-proxy-api-plus binary not found")
+	}
+
+	configPath := lm.getConfigPath()
+
+	// Build arguments
+	args := []string{"--config", configPath, opts.Service.LoginFlag()}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	lm.cancelFunc = cancel
+
+	cmd := exec.CommandContext(ctx, binaryPath, args...)
+	lm.activeProcess = cmd
+
+	// Set up pipes
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		cancel()
+		return nil, fmt.Errorf("failed to create stdin pipe: %w", err)
+	}
+
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		cancel()
+		return nil, fmt.Errorf("failed to create stdout pipe: %w", err)
+	}
+
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		cancel()
+		return nil, fmt.Errorf("failed to create stderr pipe: %w", err)
+	}
+
+	// Start the process
+	log.Printf("[Auth] Starting login: %s %s", binaryPath, strings.Join(args, " "))
+	if err := cmd.Start(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("failed to start login process: %w", err)
+	}
+
+	// Capture output
+	var outputBuf strings.Builder
+	var outputMu sync.Mutex
+
+	go func() {
+		scanner := bufio.NewScanner(io.MultiReader(stdout, stderr))
+		for scanner.Scan() {
+			line := scanner.Text()
+			log.Printf("[Auth] Output: %s", line)
+			outputMu.Lock()
+			outputBuf.WriteString(line)
+			outputBuf.WriteString("\n")
+			outputMu.Unlock()
+		}
+	}()
+
+	// Handle service-specific stdin requirements
+	switch opts.Service {
+	case ServiceGemini:
+		// Send newline after 3 seconds to accept default project
+		go func() {
+			time.Sleep(3 * time.Second)
+			select {
+			case <-ctx.Done():
+				return
+			default:
+				if cmd.Process != nil {
+					log.Printf("[Auth] Sending newline for Gemini default project")
+					stdin.Write([]byte("\n"))
+				}
+			}
+		}()
+
+	case ServiceQwen:
+		// Send email after 10 seconds
+		if opts.Email != "" {
+			go func() {
+				time.Sleep(10 * time.Second)
+				select {
+				case <-ctx.Done():
+					return
+				default:
+					if cmd.Process != nil {
+						log.Printf("[Auth] Sending Qwen email: %s", opts.Email)
+						stdin.Write([]byte(opts.Email + "\n"))
+					}
+				}
+			}()
+		}
+
+	case ServiceCopilot:
+		// For Copilot, we need to capture the device code
+		go func() {
+			// Wait a bit for output
+			time.Sleep(2 * time.Second)
+
+			outputMu.Lock()
+			output := outputBuf.String()
+			outputMu.Unlock()
+
+			// Extract device code
+			code := extractDeviceCode(output)
+			if code != "" {
+				log.Printf("[Auth] Copilot device code: %s", code)
+				// Copy to clipboard
+				copyToClipboard(code)
+			}
+		}()
+	}
+
+	// Wait for process in background
+	go func() {
+		err := cmd.Wait()
+		lm.mu.Lock()
+		lm.activeProcess = nil
+		lm.cancelFunc = nil
+		lm.mu.Unlock()
+
+		if err != nil {
+			log.Printf("[Auth] Login process exited with error: %v", err)
+		} else {
+			log.Printf("[Auth] Login process completed successfully")
+		}
+	}()
+
+	// Wait briefly to check if process started successfully
+	time.Sleep(500 * time.Millisecond)
+
+	outputMu.Lock()
+	output := outputBuf.String()
+	outputMu.Unlock()
+
+	// Check if it's a Copilot login and extract device code
+	if opts.Service == ServiceCopilot {
+		code := extractDeviceCode(output)
+		if code != "" {
+			copyToClipboard(code)
+			return &LoginResult{
+				Success:    true,
+				Message:    fmt.Sprintf("Browser opened for GitHub authentication.\n\nDevice code copied to clipboard: %s\n\nPaste it in your browser to complete authentication.", code),
+				DeviceCode: code,
+				InProgress: true,
+			}, nil
+		}
+	}
+
+	// Check if browser was opened
+	if strings.Contains(output, "Opening browser") || strings.Contains(output, "Attempting to open URL") {
+		return &LoginResult{
+			Success:    true,
+			Message:    "Browser opened for authentication.\n\nPlease complete the login in your browser.",
+			InProgress: true,
+		}, nil
+	}
+
+	// If process is still running, assume it's working
+	if cmd.Process != nil && cmd.ProcessState == nil {
+		return &LoginResult{
+			Success:    true,
+			Message:    "Authentication started.\n\nPlease complete the login in your browser.",
+			InProgress: true,
+		}, nil
+	}
+
+	return &LoginResult{
+		Success:    true,
+		Message:    "Authentication process started.",
+		InProgress: true,
+	}, nil
+}
+
+// CancelLogin cancels any active login process.
+func (lm *LoginManager) CancelLogin() {
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
+
+	if lm.cancelFunc != nil {
+		lm.cancelFunc()
+		lm.activeProcess = nil
+		lm.cancelFunc = nil
+	}
+}
+
+// IsLoginInProgress returns whether a login is currently in progress.
+func (lm *LoginManager) IsLoginInProgress() bool {
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
+	return lm.activeProcess != nil
+}
+
+func (lm *LoginManager) getConfigPath() string {
+	// First check for bundled config next to binary
+	bundledConfig := config.DataDir() + "/config.yaml"
+	if _, err := os.Stat(bundledConfig); err == nil {
+		return bundledConfig
+	}
+
+	// Fall back to user config directory
+	userConfig := config.ConfigDir() + "/proxy-config.yaml"
+	if _, err := os.Stat(userConfig); err == nil {
+		return userConfig
+	}
+
+	// Return default location (may not exist)
+	return bundledConfig
+}
+
+// extractDeviceCode extracts the GitHub device code from Copilot login output.
+func extractDeviceCode(output string) string {
+	// Look for patterns like "enter the code: XXXX-XXXX" or "code: XXXX-XXXX"
+	patterns := []string{
+		`enter the code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})`,
+		`code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})`,
+		`([A-Z0-9]{4}-[A-Z0-9]{4})`,
+	}
+
+	for _, pattern := range patterns {
+		re := regexp.MustCompile(pattern)
+		matches := re.FindStringSubmatch(output)
+		if len(matches) >= 2 {
+			return matches[1]
+		}
+	}
+
+	return ""
+}
+
+// copyToClipboard copies text to the system clipboard.
+func copyToClipboard(text string) {
+	// Try xclip first (X11)
+	if path, err := exec.LookPath("xclip"); err == nil {
+		cmd := exec.Command(path, "-selection", "clipboard")
+		cmd.Stdin = strings.NewReader(text)
+		if err := cmd.Run(); err == nil {
+			log.Printf("[Auth] Copied to clipboard via xclip")
+			return
+		}
+	}
+
+	// Try wl-copy (Wayland)
+	if path, err := exec.LookPath("wl-copy"); err == nil {
+		cmd := exec.Command(path)
+		cmd.Stdin = strings.NewReader(text)
+		if err := cmd.Run(); err == nil {
+			log.Printf("[Auth] Copied to clipboard via wl-copy")
+			return
+		}
+	}
+
+	// Try xsel
+	if path, err := exec.LookPath("xsel"); err == nil {
+		cmd := exec.Command(path, "--clipboard", "--input")
+		cmd.Stdin = strings.NewReader(text)
+		if err := cmd.Run(); err == nil {
+			log.Printf("[Auth] Copied to clipboard via xsel")
+			return
+		}
+	}
+
+	log.Printf("[Auth] Could not copy to clipboard - no clipboard utility found")
+}
