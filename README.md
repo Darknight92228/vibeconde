@@ -34,7 +34,7 @@ Your AI Tool  →  VibeConduit (localhost:8317)  →  Your Subscriptions
 ### Quick Install (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
 ```
 
 This will:
@@ -45,18 +45,18 @@ This will:
 **Options:**
 ```bash
 # Custom install location
-INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
 
 # Skip systemd service setup
-INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
 
 # Install specific version
-VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
 ```
 
 **Uninstall:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/uninstall.sh | bash
 ```
 
 ### From Source
