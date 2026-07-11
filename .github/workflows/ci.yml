@@ -27,7 +27,7 @@ jobs:
         run: make test
 
       - name: Run go vet
-        run: CGO_ENABLED=0 go vet $$(go list ./... | grep -v '/cmd/vibeconduit-tray$$')
+        run: CGO_ENABLED=0 go vet ./...
 
   lint:
     runs-on: ubuntu-latest
