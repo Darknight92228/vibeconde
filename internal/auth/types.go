@@ -14,8 +14,10 @@ const (
 	ServiceCodex       ServiceType = "codex"
 	ServiceCopilot     ServiceType = "github-copilot"
 	ServiceGemini      ServiceType = "gemini"
+	ServiceKimi        ServiceType = "kimi"
 	ServiceQwen        ServiceType = "qwen"
 	ServiceAntigravity ServiceType = "antigravity"
+	ServiceZAI         ServiceType = "zai"
 )
 
 // AllServices returns all supported service types.
@@ -25,8 +27,10 @@ func AllServices() []ServiceType {
 		ServiceCodex,
 		ServiceCopilot,
 		ServiceGemini,
+		ServiceKimi,
 		ServiceQwen,
 		ServiceAntigravity,
+		ServiceZAI,
 	}
 }
 
@@ -41,16 +45,21 @@ func (s ServiceType) DisplayName() string {
 		return "GitHub Copilot"
 	case ServiceGemini:
 		return "Gemini"
+	case ServiceKimi:
+		return "Kimi"
 	case ServiceQwen:
 		return "Qwen"
 	case ServiceAntigravity:
 		return "Antigravity"
+	case ServiceZAI:
+		return "Z.AI GLM"
 	default:
 		return string(s)
 	}
 }
 
 // LoginFlag returns the CLI flag used for login.
+// Empty for Z.AI (API key flow, not OAuth).
 func (s ServiceType) LoginFlag() string {
 	switch s {
 	case ServiceClaude:
@@ -61,10 +70,14 @@ func (s ServiceType) LoginFlag() string {
 		return "-github-copilot-login"
 	case ServiceGemini:
 		return "-login"
+	case ServiceKimi:
+		return "-kimi-login"
 	case ServiceQwen:
 		return "-qwen-login"
 	case ServiceAntigravity:
 		return "-antigravity-login"
+	case ServiceZAI:
+		return ""
 	default:
 		return ""
 	}
@@ -81,10 +94,14 @@ func ParseServiceType(s string) (ServiceType, bool) {
 		return ServiceCopilot, true
 	case "gemini":
 		return ServiceGemini, true
+	case "kimi":
+		return ServiceKimi, true
 	case "qwen":
 		return ServiceQwen, true
 	case "antigravity":
 		return ServiceAntigravity, true
+	case "zai", "z.ai", "glm":
+		return ServiceZAI, true
 	default:
 		return "", false
 	}

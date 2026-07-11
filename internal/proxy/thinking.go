@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"crypto/tls"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -32,6 +33,8 @@ type ProxyConfig struct {
 	ReadTimeout            time.Duration
 	WriteTimeout           time.Duration
 	BackendTimeout         time.Duration
+	VercelEnabled          bool
+	VercelAPIKey           string
 }
 
 // ThinkingProxy is an HTTP proxy that intercepts requests to add extended thinking
@@ -214,13 +217,33 @@ func (p *ThinkingProxy) handleConnection(conn net.Conn) {
 
 	// Transform body for POST requests
 	var thinkingEnabled bool
+	var matchedCopilotAlias bool
 	if req.Method == "POST" && len(bodyBytes) > 0 {
+		if rewritten, matched := RewriteModelAlias(bodyBytes); matched {
+			bodyBytes = rewritten
+			matchedCopilotAlias = true
+			log.Printf("[ThinkingProxy] Rewrote Copilot model alias")
+		}
+
 		result := TransformRequestBody(bodyBytes, p.cfg.Config)
 		bodyBytes = result.Body
 		thinkingEnabled = result.ThinkingEnabled
 		if result.Modified {
 			log.Printf("[ThinkingProxy] Transformed request body, thinking enabled: %v", thinkingEnabled)
 		}
+
+		if stripped, ok := StripCacheControl(bodyBytes); ok {
+			bodyBytes = stripped
+			log.Printf("[ThinkingProxy] Stripped cache_control fields from request body")
+		}
+	}
+
+	// Route Claude requests through Vercel AI Gateway when configured
+	if p.cfg.VercelEnabled && strings.TrimSpace(p.cfg.VercelAPIKey) != "" &&
+		req.Method == "POST" && isClaudeModelRequest(bodyBytes) && !matchedCopilotAlias {
+		log.Printf("[ThinkingProxy] Routing Claude request via Vercel AI Gateway")
+		p.forwardToVercel(conn, req, bodyBytes, thinkingEnabled)
+		return
 	}
 
 	// Forward to backend
@@ -585,6 +608,98 @@ func copyWithDeadlineRefresh(dst io.Writer, src io.Reader, timeout time.Duration
 				return nil
 			}
 			return readErr
+		}
+	}
+}
+
+func isClaudeModelRequest(body []byte) bool {
+	var req map[string]interface{}
+	if err := json.Unmarshal(body, &req); err != nil {
+		return false
+	}
+	model, _ := req["model"].(string)
+	return strings.HasPrefix(model, "claude-") || strings.HasPrefix(model, "gemini-claude-")
+}
+
+func (p *ThinkingProxy) forwardToVercel(clientConn net.Conn, req *http.Request, body []byte, thinkingEnabled bool) {
+	const vercelHost = "ai-gateway.vercel.sh"
+
+	dialer := &net.Dialer{Timeout: p.cfg.BackendTimeout}
+	rawConn, err := tls.DialWithDialer(dialer, "tcp", net.JoinHostPort(vercelHost, "443"), &tls.Config{
+		ServerName: vercelHost,
+		MinVersion: tls.VersionTLS12,
+	})
+	if err != nil {
+		log.Printf("[ThinkingProxy] Vercel connection failed: %v", err)
+		p.sendError(clientConn, http.StatusBadGateway, "Bad Gateway - Could not connect to Vercel AI Gateway")
+		return
+	}
+	defer rawConn.Close()
+
+	var reqBuf bytes.Buffer
+	fmt.Fprintf(&reqBuf, "%s /v1/messages %s\r\n", req.Method, req.Proto)
+
+	excludeHeaders := map[string]bool{
+		"content-length":    true,
+		"host":              true,
+		"transfer-encoding": true,
+		"authorization":     true,
+		"x-api-key":         true,
+		"anthropic-api-key": true,
+	}
+
+	var existingBetaHeader string
+	for name, values := range req.Header {
+		lowerName := strings.ToLower(name)
+		if excludeHeaders[lowerName] || sensitiveHeaders[lowerName] {
+			continue
+		}
+		if lowerName == "anthropic-beta" {
+			existingBetaHeader = strings.Join(values, ",")
+			continue
+		}
+		for _, value := range values {
+			fmt.Fprintf(&reqBuf, "%s: %s\r\n", name, value)
+		}
+	}
+
+	if thinkingEnabled {
+		betaValue := interleavedThinkingBeta
+		if existingBetaHeader != "" && !strings.Contains(existingBetaHeader, interleavedThinkingBeta) {
+			betaValue = existingBetaHeader + "," + interleavedThinkingBeta
+		} else if existingBetaHeader != "" {
+			betaValue = existingBetaHeader
+		}
+		fmt.Fprintf(&reqBuf, "anthropic-beta: %s\r\n", betaValue)
+	} else if existingBetaHeader != "" {
+		fmt.Fprintf(&reqBuf, "anthropic-beta: %s\r\n", existingBetaHeader)
+	}
+
+	fmt.Fprintf(&reqBuf, "Host: %s\r\n", vercelHost)
+	fmt.Fprintf(&reqBuf, "Authorization: Bearer %s\r\n", p.cfg.VercelAPIKey)
+	fmt.Fprintf(&reqBuf, "Connection: close\r\n")
+	fmt.Fprintf(&reqBuf, "Content-Length: %d\r\n", len(body))
+	fmt.Fprintf(&reqBuf, "\r\n")
+
+	if _, err := rawConn.Write(reqBuf.Bytes()); err != nil {
+		log.Printf("[ThinkingProxy] Vercel send error: %v", err)
+		p.sendError(clientConn, http.StatusBadGateway, "Bad Gateway")
+		return
+	}
+	if len(body) > 0 {
+		if _, err := rawConn.Write(body); err != nil {
+			log.Printf("[ThinkingProxy] Vercel body send error: %v", err)
+			return
+		}
+	}
+
+	rawConn.SetWriteDeadline(time.Time{})
+	clientConn.SetWriteDeadline(time.Time{})
+	rawConn.SetReadDeadline(time.Now().Add(p.cfg.WriteTimeout))
+
+	if err := copyWithDeadlineRefresh(clientConn, rawConn, p.cfg.WriteTimeout); err != nil {
+		if err != io.EOF && !isTimeoutError(err) {
+			log.Printf("[ThinkingProxy] Error streaming Vercel response: %v", err)
 		}
 	}
 }

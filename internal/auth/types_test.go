@@ -15,8 +15,10 @@ func TestServiceType(t *testing.T) {
 			{ServiceCodex, "Codex"},
 			{ServiceCopilot, "GitHub Copilot"},
 			{ServiceGemini, "Gemini"},
+			{ServiceKimi, "Kimi"},
 			{ServiceQwen, "Qwen"},
 			{ServiceAntigravity, "Antigravity"},
+			{ServiceZAI, "Z.AI GLM"},
 			{ServiceType("unknown"), "unknown"},
 		}
 
@@ -37,8 +39,10 @@ func TestServiceType(t *testing.T) {
 			{ServiceCodex, "-codex-login"},
 			{ServiceCopilot, "-github-copilot-login"},
 			{ServiceGemini, "-login"},
+			{ServiceKimi, "-kimi-login"},
 			{ServiceQwen, "-qwen-login"},
 			{ServiceAntigravity, "-antigravity-login"},
+			{ServiceZAI, ""},
 			{ServiceType("unknown"), ""},
 		}
 
@@ -62,8 +66,11 @@ func TestParseServiceType(t *testing.T) {
 		{"copilot", ServiceCopilot, true},
 		{"github-copilot", ServiceCopilot, true},
 		{"gemini", ServiceGemini, true},
+		{"kimi", ServiceKimi, true},
 		{"qwen", ServiceQwen, true},
 		{"antigravity", ServiceAntigravity, true},
+		{"zai", ServiceZAI, true},
+		{"glm", ServiceZAI, true},
 		{"unknown", "", false},
 		{"", "", false},
 		{"CLAUDE", "", false}, // case sensitive
@@ -83,8 +90,8 @@ func TestParseServiceType(t *testing.T) {
 func TestAllServices(t *testing.T) {
 	services := AllServices()
 
-	if len(services) != 6 {
-		t.Errorf("AllServices() returned %d services, want 6", len(services))
+	if len(services) != 8 {
+		t.Errorf("AllServices() returned %d services, want 8", len(services))
 	}
 
 	expected := map[ServiceType]bool{
@@ -92,8 +99,10 @@ func TestAllServices(t *testing.T) {
 		ServiceCodex:       true,
 		ServiceCopilot:     true,
 		ServiceGemini:      true,
+		ServiceKimi:        true,
 		ServiceQwen:        true,
 		ServiceAntigravity: true,
+		ServiceZAI:         true,
 	}
 
 	for _, svc := range services {
@@ -213,5 +222,23 @@ func TestAuthDir(t *testing.T) {
 	dir := AuthDir()
 	if dir == "" {
 		t.Error("AuthDir() should not return empty string")
+	}
+}
+
+func TestZAIAPIKeyStore(t *testing.T) {
+	dir := t.TempDir()
+	path, err := SaveZAIAPIKey(dir, "sk-test-abcdefghijklmnopqrstuvwxyz")
+	if err != nil {
+		t.Fatalf("SaveZAIAPIKey: %v", err)
+	}
+	if path == "" {
+		t.Fatal("expected path")
+	}
+	keys, err := LoadActiveZAIAPIKeys(dir)
+	if err != nil {
+		t.Fatalf("LoadActiveZAIAPIKeys: %v", err)
+	}
+	if len(keys) != 1 || keys[0] != "sk-test-abcdefghijklmnopqrstuvwxyz" {
+		t.Fatalf("keys = %#v", keys)
 	}
 }

@@ -44,11 +44,9 @@ func TestDefault(t *testing.T) {
 }
 
 func TestLoadNonexistent(t *testing.T) {
-	// Override config path temporarily
-	origHome := os.Getenv("HOME")
 	tmpDir := t.TempDir()
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", origHome)
+	t.Setenv("HOME", tmpDir)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(tmpDir, ".config"))
 
 	cfg, err := Load()
 	if err != nil {
@@ -62,11 +60,9 @@ func TestLoadNonexistent(t *testing.T) {
 }
 
 func TestLoadAndSave(t *testing.T) {
-	// Override config path temporarily
-	origHome := os.Getenv("HOME")
 	tmpDir := t.TempDir()
-	os.Setenv("HOME", tmpDir)
-	defer os.Setenv("HOME", origHome)
+	t.Setenv("HOME", tmpDir)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(tmpDir, ".config"))
 
 	// Create a custom config
 	cfg := Default()

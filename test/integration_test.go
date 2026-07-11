@@ -87,7 +87,7 @@ func TestEndToEndProxyFlow(t *testing.T) {
 	client := &http.Client{Timeout: 5 * time.Second}
 
 	t.Run("regular claude request passes through unchanged", func(t *testing.T) {
-		body := `{"model":"claude-sonnet-4-5-20250929","max_tokens":1000,"messages":[{"role":"user","content":"Hello"}]}`
+		body := `{"model":"claude-sonnet-4-6","max_tokens":1000,"messages":[{"role":"user","content":"Hello"}]}`
 
 		resp, err := client.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(body))
 		if err != nil {
@@ -103,8 +103,8 @@ func TestEndToEndProxyFlow(t *testing.T) {
 		json.NewDecoder(resp.Body).Decode(&result)
 
 		// Model should be unchanged
-		if result["received_model"] != "claude-sonnet-4-5-20250929" {
-			t.Errorf("received_model = %v, want claude-sonnet-4-5-20250929", result["received_model"])
+		if result["received_model"] != "claude-sonnet-4-6" {
+			t.Errorf("received_model = %v, want claude-sonnet-4-6", result["received_model"])
 		}
 
 		// No thinking parameter should be added
@@ -119,7 +119,7 @@ func TestEndToEndProxyFlow(t *testing.T) {
 	})
 
 	t.Run("thinking suffix triggers transformation", func(t *testing.T) {
-		body := `{"model":"claude-sonnet-4-5-20250929-thinking-8000","max_tokens":1000,"messages":[{"role":"user","content":"Hello"}]}`
+		body := `{"model":"claude-sonnet-4-6-thinking-8000","max_tokens":1000,"messages":[{"role":"user","content":"Hello"}]}`
 
 		resp, err := client.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(body))
 		if err != nil {
@@ -135,8 +135,8 @@ func TestEndToEndProxyFlow(t *testing.T) {
 		json.NewDecoder(resp.Body).Decode(&result)
 
 		// Model should have suffix stripped
-		if result["received_model"] != "claude-sonnet-4-5-20250929" {
-			t.Errorf("received_model = %v, want claude-sonnet-4-5-20250929", result["received_model"])
+		if result["received_model"] != "claude-sonnet-4-6" {
+			t.Errorf("received_model = %v, want claude-sonnet-4-6", result["received_model"])
 		}
 
 		// Thinking parameter should be added
@@ -207,7 +207,7 @@ func TestProxyBackendUnavailable(t *testing.T) {
 	proxyURL := "http://127.0.0.1:" + thinkingProxy.PortString()
 	client := &http.Client{Timeout: 5 * time.Second}
 
-	resp, err := client.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(`{"model":"claude-sonnet-4-5-20250929"}`))
+	resp, err := client.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(`{"model":"claude-sonnet-4-6"}`))
 	if err != nil {
 		t.Fatalf("Request failed: %v", err)
 	}

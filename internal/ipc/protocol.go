@@ -131,7 +131,47 @@ type LogsResult struct {
 // LoginParams are the parameters for the "login" method.
 type LoginParams struct {
 	Service string `json:"service"`
-	Email   string `json:"email,omitempty"` // Only for Qwen
+	Email   string `json:"email,omitempty"`   // Only for Qwen
+	APIKey  string `json:"api_key,omitempty"` // Only for Z.AI
+}
+
+// ZAIAddParams adds a Z.AI API key.
+type ZAIAddParams struct {
+	APIKey string `json:"api_key"`
+}
+
+// ZAIRemoveParams removes a Z.AI API key by id/email/filename.
+type ZAIRemoveParams struct {
+	Identifier string `json:"identifier"`
+}
+
+// ZAIKeyInfo describes a stored Z.AI key (masked).
+type ZAIKeyInfo struct {
+	ID    string `json:"id"`
+	Email string `json:"email"`
+}
+
+// ZAIListResult lists Z.AI keys.
+type ZAIListResult struct {
+	Keys []ZAIKeyInfo `json:"keys"`
+}
+
+// ProviderSetParams enables/disables a provider.
+type ProviderSetParams struct {
+	Provider string `json:"provider"`
+	Enabled  bool   `json:"enabled"`
+}
+
+// ProviderListResult lists provider enable states.
+type ProviderListResult struct {
+	Providers map[string]bool `json:"providers"`
+}
+
+// ProviderKeyAddParams adds an API key for a custom openai-compat provider.
+type ProviderKeyAddParams struct {
+	ProviderID string `json:"provider_id"`
+	APIKey     string `json:"api_key"`
+	Label      string `json:"label,omitempty"`
 }
 
 // LoginResult is the response to the "login" method.

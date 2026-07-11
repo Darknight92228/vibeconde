@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -10,13 +11,15 @@ import (
 
 // Config holds all vibeconduit configuration.
 type Config struct {
-	Server   ServerConfig   `yaml:"server"`
-	Thinking ThinkingConfig `yaml:"thinking"`
-	Process  ProcessConfig  `yaml:"process"`
-	Limits   ProxyLimits    `yaml:"limits"`
-	AuthDir  string         `yaml:"auth_dir"`
-	Amp      AmpConfig      `yaml:"amp"`
-	Logging  LoggingConfig  `yaml:"logging"`
+	Server    ServerConfig    `yaml:"server"`
+	Thinking  ThinkingConfig  `yaml:"thinking"`
+	Process   ProcessConfig   `yaml:"process"`
+	Limits    ProxyLimits     `yaml:"limits"`
+	AuthDir   string          `yaml:"auth_dir"`
+	Amp       AmpConfig       `yaml:"amp"`
+	Logging   LoggingConfig   `yaml:"logging"`
+	Providers ProvidersConfig `yaml:"providers"`
+	Vercel    VercelConfig    `yaml:"vercel"`
 }
 
 // ServerConfig holds server-related settings.
@@ -59,6 +62,23 @@ type LoggingConfig struct {
 	MaxLines int `yaml:"max_lines"` // Max lines in memory ring buffer
 }
 
+// ProvidersConfig holds per-provider enable toggles (mirrors vibeproxy enabledProviders).
+// Missing keys default to enabled.
+type ProvidersConfig struct {
+	Enabled map[string]bool `yaml:"enabled"`
+}
+
+// VercelConfig holds optional Vercel AI Gateway routing for Claude requests.
+type VercelConfig struct {
+	Enabled bool   `yaml:"enabled"`
+	APIKey  string `yaml:"api_key"`
+}
+
+// IsActive returns whether Vercel gateway routing should be used.
+func (v VercelConfig) IsActive() bool {
+	return v.Enabled && strings.TrimSpace(v.APIKey) != ""
+}
+
 // Default returns a Config with default values.
 func Default() *Config {
 	return &Config{
@@ -91,6 +111,13 @@ func Default() *Config {
 		Logging: LoggingConfig{
 			MaxLines: 1000,
 		},
+		Providers: ProvidersConfig{
+			Enabled: map[string]bool{},
+		},
+		Vercel: VercelConfig{
+			Enabled: false,
+			APIKey:  "",
+		},
 	}
 }
 
@@ -111,6 +138,9 @@ func Load() (*Config, error) {
 
 	if err := yaml.Unmarshal(data, cfg); err != nil {
 		return nil, fmt.Errorf("failed to parse config file: %w", err)
+	}
+	if cfg.Providers.Enabled == nil {
+		cfg.Providers.Enabled = map[string]bool{}
 	}
 
 	return cfg, nil

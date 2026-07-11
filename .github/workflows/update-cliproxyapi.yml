@@ -1,33 +1,35 @@
-name: Update CLIProxyAPIPlus
+name: Update CLIProxyAPI
 
 on:
   schedule:
-    # Run daily at midnight UTC
-    - cron: '0 0 * * *'
+    - cron: '0 */12 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: update-cliproxyapi
+  cancel-in-progress: true
+
 jobs:
-  check-update:
+  update-cliproxyapi:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Check for updates
         id: check
         run: |
-          # Get current version from VERSION file
           CURRENT=$(cat assets/cli-proxy-api-plus/VERSION 2>/dev/null || echo "unknown")
           echo "Current version: $CURRENT"
 
-          # Get latest release from GitHub API
-          LATEST=$(curl -s https://api.github.com/repos/router-for-me/CLIProxyAPIPlus/releases/latest | jq -r '.tag_name' | sed 's/^v//')
+          LATEST=$(curl -s https://api.github.com/repos/router-for-me/CLIProxyAPI/releases/latest | jq -r '.tag_name' | sed 's/^v//')
           echo "Latest version: $LATEST"
 
-          if [ "$CURRENT" != "$LATEST" ] && [ "$LATEST" != "null" ] && [ "$CURRENT" != "unknown" ]; then
+          if [ "$CURRENT" != "$LATEST" ] && [ "$LATEST" != "null" ] && [ -n "$LATEST" ]; then
             echo "UPDATE_AVAILABLE=true" >> $GITHUB_OUTPUT
             echo "NEW_VERSION=$LATEST" >> $GITHUB_OUTPUT
           else
@@ -43,11 +45,11 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore: update CLIProxyAPIPlus to ${{ steps.check.outputs.NEW_VERSION }}"
-          title: "Update CLIProxyAPIPlus to ${{ steps.check.outputs.NEW_VERSION }}"
+          commit-message: "chore: bump CLIProxyAPI to ${{ steps.check.outputs.NEW_VERSION }}"
+          title: "Bump CLIProxyAPI to ${{ steps.check.outputs.NEW_VERSION }}"
           body: |
-            Automated update of CLIProxyAPIPlus to version ${{ steps.check.outputs.NEW_VERSION }}.
+            Updates bundled CLIProxyAPI to version [${{ steps.check.outputs.NEW_VERSION }}](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v${{ steps.check.outputs.NEW_VERSION }}).
 
-            Please review and test before merging.
-          branch: update-cliproxyapi-${{ steps.check.outputs.NEW_VERSION }}
-          base: main
+            This aligns VibeConduit with the same upstream used by VibeProxy (macOS).
+          branch: bump-cliproxyapi-${{ steps.check.outputs.NEW_VERSION }}
+          delete-branch: true

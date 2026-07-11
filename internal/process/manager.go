@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/rvbiljouw/vibeconduit/internal/auth"
 	"github.com/rvbiljouw/vibeconduit/internal/config"
 	"github.com/rvbiljouw/vibeconduit/pkg/ringbuffer"
 )
@@ -318,20 +319,44 @@ func (m *Manager) killOrphansLocked() {
 }
 
 func (m *Manager) getConfigPath() string {
-	// First check for bundled config next to binary
-	bundledConfig := config.DataDir() + "/config.yaml"
-	if _, err := os.Stat(bundledConfig); err == nil {
+	bundledConfig := m.bundledConfigPath()
+	userConfig := config.ConfigDir() + "/proxy-config.yaml"
+	authDir := m.cfg.GetAuthDir()
+
+	zaiKeys, _ := auth.LoadActiveZAIAPIKeys(authDir)
+	customCreds, _ := auth.LoadCustomProviderCredentials(authDir)
+
+	mergedPath, err := config.ComposeAndWriteMergedConfig(
+		bundledConfig,
+		userConfig,
+		authDir,
+		m.cfg.Providers.Enabled,
+		zaiKeys,
+		auth.ToProviderAuthRecords(customCreds),
+	)
+	if err != nil {
+		m.log(fmt.Sprintf("Warning: failed to compose merged config (%v); falling back to bundled", err))
+		if _, statErr := os.Stat(bundledConfig); statErr == nil {
+			return bundledConfig
+		}
+		if _, statErr := os.Stat(userConfig); statErr == nil {
+			return userConfig
+		}
 		return bundledConfig
 	}
+	return mergedPath
+}
 
-	// Fall back to user config directory
-	userConfig := config.ConfigDir() + "/proxy-config.yaml"
-	if _, err := os.Stat(userConfig); err == nil {
-		return userConfig
+func (m *Manager) bundledConfigPath() string {
+	dataConfig := config.DataDir() + "/config.yaml"
+	if _, err := os.Stat(dataConfig); err == nil {
+		return dataConfig
 	}
-
-	// Return default location (may not exist)
-	return bundledConfig
+	assetConfig := "assets/cli-proxy-api-plus/config.yaml"
+	if _, err := os.Stat(assetConfig); err == nil {
+		return assetConfig
+	}
+	return dataConfig
 }
 
 // SetOnStatusChange sets the callback for status changes.

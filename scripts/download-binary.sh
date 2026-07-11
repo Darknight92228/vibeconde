@@ -1,22 +1,25 @@
 #!/bin/bash
 #
-# Download CLIProxyAPIPlus binary for Linux
-# This script downloads the latest release from GitHub and places it in assets/
+# Download CLIProxyAPI binary for Linux
+# Mirrors vibeproxy's upstream (router-for-me/CLIProxyAPI) and installs it as
+# cli-proxy-api-plus for compatibility with existing VibeConduit paths.
 #
 
 set -e
 
-REPO="router-for-me/CLIProxyAPIPlus"
+REPO="router-for-me/CLIProxyAPI"
 TARGET_DIR="assets/cli-proxy-api-plus"
 
-# Detect architecture
-ARCH=$(uname -m)
+# Detect architecture (allow override for cross-builds via TARGET_ARCH / GOARCH)
+ARCH="${TARGET_ARCH:-${GOARCH:-$(uname -m)}}"
 case "$ARCH" in
-    x86_64)
+    x86_64|amd64)
         GO_ARCH="amd64"
+        ASSET_ARCH="amd64"
         ;;
     aarch64|arm64)
         GO_ARCH="arm64"
+        ASSET_ARCH="aarch64"
         ;;
     *)
         echo "Error: Unsupported architecture: $ARCH"
@@ -24,7 +27,7 @@ case "$ARCH" in
         ;;
 esac
 
-echo "Detected architecture: $ARCH (Go: linux_$GO_ARCH)"
+echo "Detected architecture: $ARCH (asset: linux_$ASSET_ARCH)"
 
 # Get latest release version
 echo "Fetching latest release from $REPO..."
@@ -35,7 +38,7 @@ if [ -z "$LATEST_JSON" ]; then
     exit 1
 fi
 
-VERSION=$(echo "$LATEST_JSON" | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+VERSION=$(echo "$LATEST_JSON" | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
 VERSION_NUM=${VERSION#v}
 
 if [ -z "$VERSION_NUM" ]; then
@@ -45,8 +48,8 @@ fi
 
 echo "Latest version: $VERSION_NUM"
 
-# Construct download URL
-FILENAME="CLIProxyAPIPlus_${VERSION_NUM}_linux_${GO_ARCH}.tar.gz"
+# Construct download URL (prefer plugin-enabled linux build)
+FILENAME="CLIProxyAPI_${VERSION_NUM}_linux_${ASSET_ARCH}.tar.gz"
 URL="https://github.com/$REPO/releases/download/$VERSION/$FILENAME"
 
 echo "Downloading: $URL"
@@ -66,12 +69,11 @@ fi
 echo "Extracting..."
 tar -xzf "$TEMP_DIR/$FILENAME" -C "$TEMP_DIR"
 
-# Find the binary
-BINARY=$(find "$TEMP_DIR" -type f \( -name "cli-proxy-api-plus" -o -name "CLIProxyAPIPlus" \) | head -1)
+# Find the binary (upstream ships as cli-proxy-api / CLIProxyAPI)
+BINARY=$(find "$TEMP_DIR" -type f \( -name "cli-proxy-api" -o -name "CLIProxyAPI" -o -name "cli-proxy-api-plus" -o -name "CLIProxyAPIPlus" \) | head -1)
 
 if [ -z "$BINARY" ]; then
-    # Try finding any executable that's not a known non-binary
-    BINARY=$(find "$TEMP_DIR" -type f ! -name "*.md" ! -name "*.txt" ! -name "*.yaml" ! -name "LICENSE" -executable | head -1)
+    BINARY=$(find "$TEMP_DIR" -type f ! -name "*.md" ! -name "*.txt" ! -name "*.yaml" ! -name "*.yml" ! -name "LICENSE" -executable | head -1)
 fi
 
 if [ -z "$BINARY" ] || [ ! -f "$BINARY" ]; then
@@ -81,7 +83,7 @@ if [ -z "$BINARY" ] || [ ! -f "$BINARY" ]; then
     exit 1
 fi
 
-# Copy to target
+# Copy to target using the historical VibeConduit binary name
 TARGET_FILE="$TARGET_DIR/cli-proxy-api-plus"
 cp "$BINARY" "$TARGET_FILE"
 chmod +x "$TARGET_FILE"
@@ -93,15 +95,10 @@ echo "Success! Binary installed:"
 echo "  Location: $TARGET_FILE"
 echo "  Size: $FILE_SIZE bytes"
 echo "  Version: $VERSION_NUM"
+echo "  Upstream: $REPO"
 echo ""
 
-# Also copy the bundled config.yaml if it exists
-CONFIG_FILE=$(find "$TEMP_DIR" -name "config.yaml" | head -1)
-if [ -n "$CONFIG_FILE" ] && [ -f "$CONFIG_FILE" ]; then
-    cp "$CONFIG_FILE" "$TARGET_DIR/config.yaml"
-    echo "  Config: $TARGET_DIR/config.yaml"
-fi
-
+# Keep our curated config.yaml — do not overwrite with upstream defaults
 # Create a version file for reference
 echo "$VERSION_NUM" > "$TARGET_DIR/VERSION"
 echo "  Version file: $TARGET_DIR/VERSION"

@@ -54,8 +54,8 @@ test: ## Run tests
 	@echo "Running tests..."
 	go test -v ./...
 
-download-binary: ## Download CLIProxyAPIPlus binary for Linux
-	@echo "Downloading CLIProxyAPIPlus binary..."
+download-binary: ## Download CLIProxyAPI binary for Linux
+	@echo "Downloading CLIProxyAPI binary..."
 	@./scripts/download-binary.sh
 
 install: ## Install to $(PREFIX) (default: /usr/local)

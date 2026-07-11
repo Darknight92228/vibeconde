@@ -32,6 +32,8 @@ func main() {
 		accountsCmd(),
 		loginCmd(),
 		logoutCmd(),
+		providerCmd(),
+		zaiCmd(),
 		versionCmd(),
 	)
 
@@ -186,14 +188,14 @@ func accountsCmd() *cobra.Command {
 			if result.TotalAccounts == 0 {
 				fmt.Println("No authenticated accounts")
 				fmt.Println("\nUse 'vibeconduit login <service>' to add an account")
-				fmt.Println("Available services: claude, codex, copilot, gemini, qwen, antigravity")
+				fmt.Println("Available services: claude, codex, copilot, gemini, kimi, qwen, antigravity, zai")
 				return nil
 			}
 
 			fmt.Printf("Authenticated Accounts (%d total)\n", result.TotalAccounts)
 			fmt.Println(strings.Repeat("-", 50))
 
-			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "qwen", "antigravity"} {
+			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "kimi", "qwen", "antigravity", "zai"} {
 				sa, ok := result.Services[svc]
 				if !ok || len(sa.Accounts) == 0 {
 					continue
@@ -223,33 +225,38 @@ func accountsCmd() *cobra.Command {
 
 func loginCmd() *cobra.Command {
 	var email string
+	var apiKey string
 
 	cmd := &cobra.Command{
 		Use:   "login <service>",
 		Short: "Login to a service",
 		Long: `Login to an AI service. Available services:
-  claude      - Claude Code
-  codex       - Codex
-  copilot     - GitHub Copilot
-  gemini      - Google Gemini
+  claude      - Claude Code (OAuth)
+  codex       - Codex (OAuth)
+  copilot     - GitHub Copilot (device code)
+  gemini      - Google Gemini (OAuth)
+  kimi        - Kimi (OAuth)
   qwen        - Qwen (requires --email)
-  antigravity - Antigravity`,
+  antigravity - Antigravity (OAuth)
+  zai         - Z.AI GLM (requires --api-key)`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			service := strings.ToLower(args[0])
 
-			// Validate service
 			validServices := map[string]bool{
 				"claude": true, "codex": true, "copilot": true,
-				"gemini": true, "qwen": true, "antigravity": true,
+				"gemini": true, "kimi": true, "qwen": true,
+				"antigravity": true, "zai": true, "glm": true,
 			}
 			if !validServices[service] {
-				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, qwen, antigravity", service)
+				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, kimi, qwen, antigravity, zai", service)
 			}
 
-			// Qwen requires email
 			if service == "qwen" && email == "" {
 				return fmt.Errorf("Qwen login requires --email flag")
+			}
+			if (service == "zai" || service == "glm") && apiKey == "" {
+				return fmt.Errorf("Z.AI login requires --api-key flag")
 			}
 
 			client, err := ipc.Connect()
@@ -261,6 +268,7 @@ func loginCmd() *cobra.Command {
 			params := ipc.LoginParams{
 				Service: service,
 				Email:   email,
+				APIKey:  apiKey,
 			}
 
 			var result ipc.LoginResult
@@ -278,6 +286,7 @@ func loginCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVarP(&email, "email", "e", "", "Email address (required for Qwen)")
+	cmd.Flags().StringVar(&apiKey, "api-key", "", "API key (required for Z.AI)")
 
 	return cmd
 }
@@ -292,10 +301,10 @@ If multiple accounts exist, specify the account email/ID.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			service := strings.ToLower(args[0])
 
-			// Validate service
 			validServices := map[string]bool{
 				"claude": true, "codex": true, "copilot": true,
-				"gemini": true, "qwen": true, "antigravity": true,
+				"gemini": true, "kimi": true, "qwen": true,
+				"antigravity": true, "zai": true,
 			}
 			if !validServices[service] {
 				return fmt.Errorf("unknown service: %s", service)
@@ -370,6 +379,188 @@ func versionCmd() *cobra.Command {
 			fmt.Printf("vibeconduit version %s\n", version)
 		},
 	}
+}
+
+func providerCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "provider",
+		Short: "Manage provider enable/disable state and custom provider keys",
+	}
+
+	listCmd := &cobra.Command{
+		Use:   "list",
+		Short: "List providers and whether they are enabled",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := ipc.Connect()
+			if err != nil {
+				return fmt.Errorf("failed to connect to daemon: %w", err)
+			}
+			defer client.Close()
+
+			var result ipc.ProviderListResult
+			if err := client.Call("provider_list", nil, &result); err != nil {
+				return err
+			}
+			fmt.Println("Providers:")
+			for name, enabled := range result.Providers {
+				state := "enabled"
+				if !enabled {
+					state = "disabled"
+				}
+				fmt.Printf("  %-16s %s\n", name, state)
+			}
+			return nil
+		},
+	}
+
+	enableCmd := &cobra.Command{
+		Use:   "enable <provider>",
+		Short: "Enable a provider (claude, codex, gemini, kimi, qwen, github-copilot, antigravity, zai, or custom id)",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return setProviderEnabled(args[0], true)
+		},
+	}
+
+	disableCmd := &cobra.Command{
+		Use:   "disable <provider>",
+		Short: "Disable a provider via oauth-excluded-models / config composition",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return setProviderEnabled(args[0], false)
+		},
+	}
+
+	var keyLabel string
+	keyAddCmd := &cobra.Command{
+		Use:   "key-add <provider-id> <api-key>",
+		Short: "Add an API key for a custom openai-compatibility provider",
+		Args:  cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := ipc.Connect()
+			if err != nil {
+				return fmt.Errorf("failed to connect to daemon: %w", err)
+			}
+			defer client.Close()
+
+			params := ipc.ProviderKeyAddParams{
+				ProviderID: args[0],
+				APIKey:     args[1],
+				Label:      keyLabel,
+			}
+			var result ipc.LoginResult
+			if err := client.Call("provider_key_add", params, &result); err != nil {
+				return err
+			}
+			if !result.Success {
+				return fmt.Errorf(result.Message)
+			}
+			fmt.Println(result.Message)
+			return nil
+		},
+	}
+	keyAddCmd.Flags().StringVar(&keyLabel, "label", "", "Optional label for the key")
+
+	cmd.AddCommand(listCmd, enableCmd, disableCmd, keyAddCmd)
+	return cmd
+}
+
+func setProviderEnabled(provider string, enabled bool) error {
+	client, err := ipc.Connect()
+	if err != nil {
+		return fmt.Errorf("failed to connect to daemon: %w", err)
+	}
+	defer client.Close()
+
+	params := ipc.ProviderSetParams{Provider: provider, Enabled: enabled}
+	var result bool
+	if err := client.Call("provider_set", params, &result); err != nil {
+		return err
+	}
+	state := "enabled"
+	if !enabled {
+		state = "disabled"
+	}
+	fmt.Printf("Provider %s %s\n", provider, state)
+	return nil
+}
+
+func zaiCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "zai",
+		Short: "Manage Z.AI GLM API keys",
+	}
+
+	addCmd := &cobra.Command{
+		Use:   "add <api-key>",
+		Short: "Add a Z.AI API key",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := ipc.Connect()
+			if err != nil {
+				return fmt.Errorf("failed to connect to daemon: %w", err)
+			}
+			defer client.Close()
+
+			var result ipc.LoginResult
+			if err := client.Call("zai_add", ipc.ZAIAddParams{APIKey: args[0]}, &result); err != nil {
+				return err
+			}
+			if !result.Success {
+				return fmt.Errorf(result.Message)
+			}
+			fmt.Println(result.Message)
+			return nil
+		},
+	}
+
+	listCmd := &cobra.Command{
+		Use:   "list",
+		Short: "List stored Z.AI API keys (masked)",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := ipc.Connect()
+			if err != nil {
+				return fmt.Errorf("failed to connect to daemon: %w", err)
+			}
+			defer client.Close()
+
+			var result ipc.ZAIListResult
+			if err := client.Call("zai_list", nil, &result); err != nil {
+				return err
+			}
+			if len(result.Keys) == 0 {
+				fmt.Println("No Z.AI API keys stored")
+				return nil
+			}
+			for _, key := range result.Keys {
+				fmt.Printf("  %s  %s\n", key.ID, key.Email)
+			}
+			return nil
+		},
+	}
+
+	removeCmd := &cobra.Command{
+		Use:   "remove <id-or-masked-email>",
+		Short: "Remove a Z.AI API key",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := ipc.Connect()
+			if err != nil {
+				return fmt.Errorf("failed to connect to daemon: %w", err)
+			}
+			defer client.Close()
+
+			var result bool
+			if err := client.Call("zai_remove", ipc.ZAIRemoveParams{Identifier: args[0]}, &result); err != nil {
+				return err
+			}
+			fmt.Println("Removed Z.AI API key")
+			return nil
+		},
+	}
+
+	cmd.AddCommand(addCmd, listCmd, removeCmd)
+	return cmd
 }
 
 func startDaemon() error {

@@ -6,7 +6,9 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -63,6 +65,8 @@ func New(cfg *config.Config) *Daemon {
 		ReadTimeout:            cfg.Limits.ReadTimeout,
 		WriteTimeout:           cfg.Limits.WriteTimeout,
 		BackendTimeout:         cfg.Limits.BackendTimeout,
+		VercelEnabled:          cfg.Vercel.Enabled,
+		VercelAPIKey:           cfg.Vercel.APIKey,
 	}
 	d.thinkingProxy = proxy.NewThinkingProxy(cfg.Server.ProxyPort, cfg.Server.BackendPort, proxyCfg)
 
@@ -133,7 +137,7 @@ func (d *Daemon) Run() error {
 	}
 	defer d.authMgr.Stop()
 
-	// Start the proxy process (CLIProxyAPIPlus)
+	// Start the proxy process (CLIProxyAPI)
 	if err := d.procMgr.Start(); err != nil {
 		log.Printf("Warning: Failed to start proxy process: %v", err)
 		// Continue running - user can start manually
@@ -189,6 +193,18 @@ func (d *Daemon) HandleMethod(method string, params json.RawMessage) (interface{
 		return d.handleLogin(params)
 	case "logout":
 		return d.handleLogout(params)
+	case "zai_add":
+		return d.handleZAIAdd(params)
+	case "zai_list":
+		return d.handleZAIList()
+	case "zai_remove":
+		return d.handleZAIRemove(params)
+	case "provider_list":
+		return d.handleProviderList()
+	case "provider_set":
+		return d.handleProviderSet(params)
+	case "provider_key_add":
+		return d.handleProviderKeyAdd(params)
 	default:
 		return nil, fmt.Errorf("unknown method: %s", method)
 	}
@@ -309,6 +325,22 @@ func (d *Daemon) handleLogin(params json.RawMessage) (*ipc.LoginResult, error) {
 		return nil, fmt.Errorf("unknown service: %s", p.Service)
 	}
 
+	// Z.AI uses API key storage, not OAuth
+	if svcType == auth.ServiceZAI {
+		if p.APIKey == "" {
+			return nil, fmt.Errorf("api_key is required for Z.AI login (use: vibeconduit login zai --api-key <key>)")
+		}
+		path, err := auth.SaveZAIAPIKey(d.cfg.GetAuthDir(), p.APIKey)
+		if err != nil {
+			return &ipc.LoginResult{Success: false, Message: err.Error()}, nil
+		}
+		d.restartBackendForConfig()
+		return &ipc.LoginResult{
+			Success: true,
+			Message: fmt.Sprintf("Z.AI API key saved (%s). Backend config refreshed.", filepath.Base(path)),
+		}, nil
+	}
+
 	// Check if Qwen requires email
 	if svcType == auth.ServiceQwen && p.Email == "" {
 		return nil, fmt.Errorf("email is required for Qwen login")
@@ -330,6 +362,133 @@ func (d *Daemon) handleLogin(params json.RawMessage) (*ipc.LoginResult, error) {
 		Message:    result.Message,
 		DeviceCode: result.DeviceCode,
 	}, nil
+}
+
+func (d *Daemon) handleZAIAdd(params json.RawMessage) (*ipc.LoginResult, error) {
+	var p ipc.ZAIAddParams
+	if err := json.Unmarshal(params, &p); err != nil {
+		return nil, fmt.Errorf("invalid params: %w", err)
+	}
+	return d.handleLogin(mustMarshal(ipc.LoginParams{Service: "zai", APIKey: p.APIKey}))
+}
+
+func (d *Daemon) handleZAIList() (*ipc.ZAIListResult, error) {
+	authDir := d.cfg.GetAuthDir()
+	entries, err := os.ReadDir(authDir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return &ipc.ZAIListResult{Keys: []ipc.ZAIKeyInfo{}}, nil
+		}
+		return nil, err
+	}
+	var keys []ipc.ZAIKeyInfo
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasPrefix(name, "zai-") || !strings.HasSuffix(name, ".json") {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(authDir, name))
+		if err != nil {
+			continue
+		}
+		var payload struct {
+			Email string `json:"email"`
+		}
+		_ = json.Unmarshal(data, &payload)
+		keys = append(keys, ipc.ZAIKeyInfo{ID: name, Email: payload.Email})
+	}
+	return &ipc.ZAIListResult{Keys: keys}, nil
+}
+
+func (d *Daemon) handleZAIRemove(params json.RawMessage) (bool, error) {
+	var p ipc.ZAIRemoveParams
+	if err := json.Unmarshal(params, &p); err != nil {
+		return false, fmt.Errorf("invalid params: %w", err)
+	}
+	if p.Identifier == "" {
+		return false, fmt.Errorf("identifier is required")
+	}
+	if err := auth.DeleteZAIAPIKey(d.cfg.GetAuthDir(), p.Identifier); err != nil {
+		return false, err
+	}
+	d.restartBackendForConfig()
+	return true, nil
+}
+
+func (d *Daemon) handleProviderList() (*ipc.ProviderListResult, error) {
+	providers := map[string]bool{}
+	for key := range config.OAuthProviderKeys {
+		enabled := true
+		if d.cfg.Providers.Enabled != nil {
+			if v, ok := d.cfg.Providers.Enabled[key]; ok {
+				enabled = v
+			}
+		}
+		providers[key] = enabled
+	}
+	// Include managed Z.AI
+	zaiEnabled := true
+	if d.cfg.Providers.Enabled != nil {
+		if v, ok := d.cfg.Providers.Enabled[config.ManagedZAIProviderName]; ok {
+			zaiEnabled = v
+		}
+	}
+	providers[config.ManagedZAIProviderName] = zaiEnabled
+	return &ipc.ProviderListResult{Providers: providers}, nil
+}
+
+func (d *Daemon) handleProviderSet(params json.RawMessage) (bool, error) {
+	var p ipc.ProviderSetParams
+	if err := json.Unmarshal(params, &p); err != nil {
+		return false, fmt.Errorf("invalid params: %w", err)
+	}
+	if p.Provider == "" {
+		return false, fmt.Errorf("provider is required")
+	}
+	if d.cfg.Providers.Enabled == nil {
+		d.cfg.Providers.Enabled = map[string]bool{}
+	}
+	d.cfg.Providers.Enabled[p.Provider] = p.Enabled
+	if err := d.cfg.Save(); err != nil {
+		return false, err
+	}
+	d.restartBackendForConfig()
+	return true, nil
+}
+
+func (d *Daemon) handleProviderKeyAdd(params json.RawMessage) (*ipc.LoginResult, error) {
+	var p ipc.ProviderKeyAddParams
+	if err := json.Unmarshal(params, &p); err != nil {
+		return nil, fmt.Errorf("invalid params: %w", err)
+	}
+	cred, err := auth.SaveCustomProviderCredential(d.cfg.GetAuthDir(), p.ProviderID, p.APIKey, p.Label)
+	if err != nil {
+		return &ipc.LoginResult{Success: false, Message: err.Error()}, nil
+	}
+	d.restartBackendForConfig()
+	return &ipc.LoginResult{
+		Success: true,
+		Message: fmt.Sprintf("Saved API key for provider %s (%s)", cred.ProviderID, filepath.Base(cred.FilePath)),
+	}, nil
+}
+
+func (d *Daemon) restartBackendForConfig() {
+	if !d.procMgr.IsRunning() {
+		return
+	}
+	log.Printf("Refreshing backend config (restarting CLIProxyAPI)...")
+	_ = d.procMgr.Stop()
+	if err := d.procMgr.Start(); err != nil {
+		log.Printf("Warning: failed to restart backend after config change: %v", err)
+	}
+}
+
+func mustMarshal(v interface{}) json.RawMessage {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil
+	}
+	return data
 }
 
 func (d *Daemon) handleLogout(params json.RawMessage) (bool, error) {

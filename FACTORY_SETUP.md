@@ -20,7 +20,8 @@ VibeConduit manages OAuth tokens, auto-refreshes them, routes requests, and hand
 - Go 1.21+ (for building from source)
 - Active **Claude Code Pro/Max** subscription for Anthropic access
 - Active **ChatGPT Plus/Pro** subscription for OpenAI Codex access
-- **Google account** for Antigravity access (provides Gemini 3 Pro models - optional)
+- **Google account** for Antigravity access (provides Gemini 3.1/3 Pro models - optional)
+- **GitHub Copilot** subscription for Copilot model access (optional) — Claude, GPT, and Gemini via GitHub's API
 - **Google Cloud account** with Gemini API access for Gemini 2.x models (optional)
 - Factory CLI installed: `curl -fsSL https://app.factory.ai/cli | sh`
 
@@ -33,7 +34,7 @@ VibeConduit manages OAuth tokens, auto-refreshes them, routes requests, and hand
 git clone https://github.com/rvbiljouw/vibeconduit.git
 cd vibeconduit
 
-# Download the CLIProxyAPIPlus binary
+# Download the CLIProxyAPI binary (same upstream as VibeProxy)
 make download-binary
 
 # Build VibeConduit
@@ -112,6 +113,8 @@ vibeconduit login copilot
 
 A device code will be copied to your clipboard. Paste it in the browser to authenticate.
 
+Provides access to Claude Opus 4.6, Sonnet 4.6, Haiku 4.5, GPT-5.5, GPT-5.3-Codex, and Gemini 3.1/3 Pro via GitHub's API.
+
 ### Gemini (Optional - for Gemini 2.x models)
 
 ```bash
@@ -120,13 +123,13 @@ vibeconduit login gemini
 
 Sign in with your Google account and select a Google Cloud project.
 
-### Antigravity (Optional - for Gemini 3 Pro)
+### Antigravity (Optional - for Gemini 3.1/3 Pro and gemini-claude-*)
 
 ```bash
 vibeconduit login antigravity
 ```
 
-Sign in with your Google account to access Gemini 3 Pro models.
+Sign in with your Google account to access Gemini 3.1/3 Pro and Claude-via-Antigravity models.
 
 ### Qwen (Optional)
 
@@ -163,107 +166,200 @@ Edit your Factory configuration file at `~/.factory/config.json`:
 {
   "custom_models": [
     {
-      "model_display_name": "CC: Opus 4.5 (High)",
-      "model": "claude-opus-4-5-20251101-thinking-32000",
+      "model_display_name": "CC: Opus 4.7 (High)",
+      "model": "claude-opus-4-7-thinking-32000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.5 (Medium)",
-      "model": "claude-opus-4-5-20251101-thinking-10000",
+      "model_display_name": "CC: Opus 4.7 (Medium)",
+      "model": "claude-opus-4-7-thinking-10000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.5 (Low)",
-      "model": "claude-opus-4-5-20251101-thinking-4000",
+      "model_display_name": "CC: Opus 4.7 (Low)",
+      "model": "claude-opus-4-7-thinking-4000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.5",
-      "model": "claude-opus-4-5-20251101",
+      "model_display_name": "CC: Opus 4.7",
+      "model": "claude-opus-4-7",
+      "base_url": "http://localhost:8317",
+      "api_key": "dummy-not-used",
+      "provider": "anthropic"
+    },    
+    {
+      "model_display_name": "CC: Sonnet 4.6",
+      "model": "claude-sonnet-4-6",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Sonnet 4.5",
-      "model": "claude-sonnet-4-5-20250929",
+      "model_display_name": "CC: Sonnet 4.6 (Low)",
+      "model": "claude-sonnet-4-6-thinking-4000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Sonnet 4.5 (Low)",
-      "model": "claude-sonnet-4-5-20250929-thinking-4000",
+      "model_display_name": "CC: Sonnet 4.6 (Medium)",
+      "model": "claude-sonnet-4-6-thinking-10000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Sonnet 4.5 (Medium)",
-      "model": "claude-sonnet-4-5-20250929-thinking-10000",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },
-    {
-      "model_display_name": "CC: Sonnet 4.5 (High)",
-      "model": "claude-sonnet-4-5-20250929-thinking-32000",
+      "model_display_name": "CC: Sonnet 4.6 (High)",
+      "model": "claude-sonnet-4-6-thinking-32000",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
 
     {
-      "model_display_name": "GPT-5.1 Codex",
-      "model": "gpt-5.1-codex",
+      "model_display_name": "AG: Opus 4.6 Thinking",
+      "model": "gemini-claude-opus-4-6-thinking",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GPT-5.1 Codex (High)",
-      "model": "gpt-5.1-codex(high)",
+      "model_display_name": "AG: Sonnet 4.6 Thinking",
+      "model": "gemini-claude-sonnet-4-6-thinking",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GPT-5.1 Codex Max",
-      "model": "gpt-5.1-codex-max",
+      "model_display_name": "AG: Sonnet 4.6",
+      "model": "gemini-claude-sonnet-4-6",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+
+    {
+      "model_display_name": "GH: Opus 4.6 (via Copilot)",
+      "model": "claude-opus-4.6",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GPT-5.1",
-      "model": "gpt-5.1",
+      "model_display_name": "GH: Sonnet 4.6 (via Copilot)",
+      "model": "claude-sonnet-4.6",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GPT-5.2",
-      "model": "gpt-5.2",
+      "model_display_name": "GH: Haiku 4.5 (via Copilot)",
+      "model": "claude-haiku-4.5",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GPT-5.2 Codex",
-      "model": "gpt-5.2-codex",
+      "model_display_name": "GH: GPT-5.3-Codex (via Copilot)",
+      "model": "gpt-5.3-codex",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "Gemini 3 Pro",
-      "model": "gemini-3-pro-preview",
+      "model_display_name": "GH: Gemini 3.1 Pro (via Copilot)",
+      "model": "gemini-3.1-pro-preview",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+
+    {
+      "model_display_name": "GPT-5.3 Codex",
+      "model": "gpt-5.3-codex",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.3 Codex (High)",
+      "model": "gpt-5.3-codex(high)",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.3 Codex Spark",
+      "model": "gpt-5.3-codex-spark",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.5",
+      "model": "gpt-5.5",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.5 (Low)",
+      "model": "gpt-5.5(low)",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.5 (High)",
+      "model": "gpt-5.5(high)",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.4",
+      "model": "gpt-5.4",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.4 (High)",
+      "model": "gpt-5.4(high)",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.4 Mini",
+      "model": "gpt-5.4-mini",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GPT-5.4 Mini (High)",
+      "model": "gpt-5.4-mini(high)",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "Gemini 3.1 Pro",
+      "model": "gemini-3.1-pro-preview",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "Gemini 3.1 Flash Image",
+      "model": "gemini-3.1-flash-image-preview",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
@@ -282,6 +378,13 @@ Edit your Factory configuration file at `~/.factory/config.json`:
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
+    {
+      "model_display_name": "Gemini 2.5 Flash Lite",
+      "model": "gemini-2.5-flash-lite",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
 
     {
       "model_display_name": "Qwen3 Coder Plus",
@@ -293,6 +396,42 @@ Edit your Factory configuration file at `~/.factory/config.json`:
     {
       "model_display_name": "Qwen3 Coder Flash",
       "model": "qwen3-coder-flash",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+
+    {
+      "model_display_name": "GLM-5",
+      "model": "glm-5",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GLM-4.7",
+      "model": "glm-4.7",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GLM-4-Plus",
+      "model": "glm-4-plus",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GLM-4-Air",
+      "model": "glm-4-air",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "GLM-4-Flash",
+      "model": "glm-4-flash",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
@@ -337,24 +476,101 @@ vibeconduit logs -f            # Follow logs in real-time
 ## Available Models
 
 ### Claude Models
-- `claude-opus-4-5-20251101` - Claude Opus 4.5 (Most powerful)
-- `claude-sonnet-4-5-20250929` - Claude 4.5 Sonnet
-- **Extended Thinking**: Append `-thinking-NUMBER` for thinking tokens
-  - `-thinking-4000` - "Think" mode
-  - `-thinking-10000` - "Think harder" mode
-  - `-thinking-32000` - "Ultra think" mode
+- `claude-opus-4-7` - Claude Opus 4.7 (Most powerful, latest)
+- `claude-sonnet-4-6` - Claude 4.6 Sonnet
+- **Extended Thinking Variants** (Claude 3.7+, Opus 4/4.7, Sonnet 4/4.6):
+  - `*-thinking-NUMBER` - Custom thinking token budget (e.g., `-thinking-5000`)
+  - Recommended presets:
+    - `*-thinking-4000` - "Think" mode (~4K tokens)
+    - `*-thinking-10000` - "Think harder" mode (~10K tokens)
+    - `*-thinking-32000` - "Ultra think" mode (~32K tokens)
 
-### OpenAI Models
-- `gpt-5.2`, `gpt-5.2-codex` - Latest GPT models
-- `gpt-5.1`, `gpt-5.1-codex`, `gpt-5.1-codex-max`
-- **Reasoning Control**: Use `(low)`, `(medium)`, `(high)`, `(xhigh)` suffix
+### GitHub Copilot Models
+
+If you have a GitHub Copilot subscription, VibeConduit can route requests through GitHub's API, giving you access to many of the same models via a separate quota.
+
+**Key models:**
+- `claude-opus-4.6` - Claude Opus 4.6 (3x rate)
+- `claude-sonnet-4.6` - Claude Sonnet 4.6 (1x rate, default in Copilot)
+- `claude-haiku-4.5` - Claude Haiku 4.5 (0.33x rate, fast)
+- `gpt-5.3-codex` - GPT-5.3 Codex (1x rate)
+- `gemini-3.1-pro-preview` - Gemini 3.1 Pro (1x rate)
+
+> [!NOTE]
+> Copilot model names use **dot-notation** (`claude-opus-4.6`) while Claude Code subscription models use dash-notation (`claude-opus-4-7`). Both work through VibeConduit but route through different auth backends. Use `provider: "openai"` and `base_url` with `/v1` for Copilot models.
+
+**Discovering new model names:** Run `copilot --help` and check the `--model` option for the current list of available models.
 
 ### Gemini Models
-- `gemini-3-pro-preview` - Gemini 3 Pro (via Antigravity)
-- `gemini-2.5-pro`, `gemini-2.5-flash` - Gemini 2.x (via Gemini CLI)
+
+### Claude Models via Antigravity
+
+Antigravity provides access to Claude models with a generous usage quota (shared with Sonnet and GPT-OSS). These models are accessed via the OpenAI-compatible API format and require **Antigravity** authentication.
+
+**Available Models:**
+- `gemini-claude-opus-4-6-thinking` - Claude Opus 4.6 with extended thinking (backend-controlled budget)
+- `gemini-claude-sonnet-4-6-thinking` - Claude Sonnet 4.6 with extended thinking (backend-controlled budget)
+- `gemini-claude-sonnet-4-6` - Claude Sonnet 4.6 (no thinking)
+
+> [!TIP]
+> See the [Step 3 configuration example](#step-3-configure-factory-cli) above for the full Factory CLI config including these models.
+
+**Gemini 3.1 / 3 Pro** (via Antigravity - requires Antigravity authentication):
+- `gemini-3.1-pro-preview` - Gemini 3.1 Pro (latest preview model)
+- `gemini-3.1-flash-image-preview` - Gemini 3.1 Flash Image
+- `gemini-3-pro-preview` - Gemini 3 Pro
+- `gemini-3-pro-image-preview` - Gemini 3 Pro with enhanced vision capabilities
+
+**Gemini 2.x** (via Gemini CLI - requires Gemini authentication):
+- `gemini-2.5-pro` - Gemini 2.5 Pro (Most capable production model)
+- `gemini-2.5-flash` - Gemini 2.5 Flash (Fast and efficient)
+- `gemini-2.5-flash-lite` - Gemini 2.5 Flash Lite (Lightweight and fastest)
+
+> [!IMPORTANT]
+> **Gemini 3.1 / 3 Pro Configuration Requirements**:
+> - **Authentication**: Gemini 3.1 / 3 Pro models require **Antigravity** authentication (not Gemini CLI auth)
+> - **Provider Setting**: Must use `"provider": "openai"` in Factory config (Antigravity uses OpenAI API format)
+> - **Available in**: VibeConduit v1.0.9+ with CLIProxyAPI 6.5.1+
+> 
+> Connect to Antigravity in VibeConduit CLI: `vibeconduit login antigravity` → Sign in with your Google account. After connecting, restart VibeConduit to activate Gemini 3.1 / 3 Pro access.
 
 ### Qwen Models
-- `qwen3-coder-plus`, `qwen3-coder-flash`
+- `qwen3-coder-plus` - Qwen3 Coder Plus (Most capable coding model)
+- `qwen3-coder-flash` - Qwen3 Coder Flash (Fast coding assistant)
+
+### Z.AI GLM Models
+- `glm-5` - GLM-5 (latest GLM model; Pro availability may depend on your Z.AI plan)
+- `glm-4.7` - GLM-4.7 (stable GLM coding model)
+- `glm-4-plus` - GLM-4-Plus (Enhanced GLM model)
+- `glm-4-air` - GLM-4-Air (Balanced performance)
+- `glm-4-flash` - GLM-4-Flash (Fast and efficient)
+
+> [!NOTE]
+> Z.AI GLM models require an API key instead of OAuth authentication. Get your API key at [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) and add it in VibeConduit auth dir (`~/.cli-proxy-api/`) with a Z.AI key file (same format as VibeProxy).
+
+### OpenAI Models
+
+**GPT-5.5** (Latest):
+- `gpt-5.5` - Latest GPT with improved reasoning
+
+**GPT-5.4 / GPT-5.3 Codex**:
+- `gpt-5.4` - GPT-5.4 reasoning model
+- `gpt-5.4-mini` - Faster GPT-5.4 variant
+- `gpt-5.3-codex` - Codex model for coding tasks
+- `gpt-5.3-codex-spark` - Faster Codex variant for coding tasks
+
+**Reasoning Effort Control** (GPT-5.x):
+
+Use parentheses syntax to control reasoning effort:
+- `gpt-5.5(none)` - No extended reasoning
+- `gpt-5.5(low)` - Low reasoning effort
+- `gpt-5.5(medium)` - Medium reasoning effort
+- `gpt-5.5(high)` - High reasoning effort
+- `gpt-5.5(xhigh)` - Extra high reasoning effort
+
+This works with any supported GPT-5.x model: `gpt-5.5(high)`, `gpt-5.4(medium)`, `gpt-5.3-codex(high)`, etc.
+
+Keep CLIProxyAPI current with `make download-binary` (or the GitHub update workflow) so new models appear as soon as upstream supports them.
 
 ## Troubleshooting
 

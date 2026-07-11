@@ -45,11 +45,14 @@ jobs:
           go build -ldflags="${LDFLAGS}" -o dist/vibeconduitd ./cmd/vibeconduitd
           go build -ldflags="${LDFLAGS}" -o dist/vibeconduit ./cmd/vibeconduit
 
-      - name: Download CLIProxyAPIPlus
+      - name: Download CLIProxyAPI
+        env:
+          TARGET_ARCH: ${{ matrix.goarch }}
         run: |
           ./scripts/download-binary.sh
-          cp assets/cli-proxy-api-plus/cli-proxy-api-plus dist/ || true
-          cp assets/cli-proxy-api-plus/config.yaml dist/ || true
+          cp assets/cli-proxy-api-plus/cli-proxy-api-plus dist/
+          cp assets/cli-proxy-api-plus/config.yaml dist/
+          cp assets/cli-proxy-api-plus/VERSION dist/
 
       - name: Create archive
         run: |

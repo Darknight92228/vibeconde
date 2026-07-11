@@ -60,7 +60,7 @@ func TestProxyIntegration(t *testing.T) {
 	})
 
 	t.Run("POST without thinking suffix", func(t *testing.T) {
-		body := `{"model": "claude-sonnet-4-5-20250929", "max_tokens": 1000}`
+		body := `{"model": "claude-sonnet-4-6", "max_tokens": 1000}`
 		resp, err := http.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(body))
 		if err != nil {
 			t.Fatalf("POST error: %v", err)
@@ -79,7 +79,7 @@ func TestProxyIntegration(t *testing.T) {
 	})
 
 	t.Run("POST with thinking suffix adds beta header", func(t *testing.T) {
-		body := `{"model": "claude-sonnet-4-5-20250929-thinking-5000", "max_tokens": 1000}`
+		body := `{"model": "claude-sonnet-4-6-thinking-5000", "max_tokens": 1000}`
 		resp, err := http.Post(proxyURL+"/v1/messages", "application/json", strings.NewReader(body))
 		if err != nil {
 			t.Fatalf("POST error: %v", err)
