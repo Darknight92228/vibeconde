@@ -106,7 +106,7 @@ func DeleteZAIAPIKey(authDir, identifier string) error {
 			return os.Remove(path)
 		}
 	}
-	return fmt.Errorf("Z.AI key not found: %s", identifier)
+	return fmt.Errorf("z.ai key not found: %s", identifier)
 }
 
 func maskAPIKey(apiKey string) string {

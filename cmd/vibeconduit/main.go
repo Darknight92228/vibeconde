@@ -253,10 +253,10 @@ func loginCmd() *cobra.Command {
 			}
 
 			if service == "qwen" && email == "" {
-				return fmt.Errorf("Qwen login requires --email flag")
+				return fmt.Errorf("qwen login requires --email flag")
 			}
 			if (service == "zai" || service == "glm") && apiKey == "" {
-				return fmt.Errorf("Z.AI login requires --api-key flag")
+				return fmt.Errorf("z.ai login requires --api-key flag")
 			}
 
 			client, err := ipc.Connect()
@@ -453,7 +453,7 @@ func providerCmd() *cobra.Command {
 				return err
 			}
 			if !result.Success {
-				return fmt.Errorf(result.Message)
+				return fmt.Errorf("%s", result.Message)
 			}
 			fmt.Println(result.Message)
 			return nil
@@ -507,7 +507,7 @@ func zaiCmd() *cobra.Command {
 				return err
 			}
 			if !result.Success {
-				return fmt.Errorf(result.Message)
+				return fmt.Errorf("%s", result.Message)
 			}
 			fmt.Println(result.Message)
 			return nil

@@ -52,7 +52,7 @@ clean: ## Clean build artifacts
 
 test: ## Run tests
 	@echo "Running tests..."
-	go test -v ./...
+	CGO_ENABLED=0 go test -v $$(go list ./... | grep -v '/cmd/vibeconduit-tray$$')
 
 download-binary: ## Download CLIProxyAPI binary for Linux
 	@echo "Downloading CLIProxyAPI binary..."

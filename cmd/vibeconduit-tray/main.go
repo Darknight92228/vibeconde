@@ -1,3 +1,5 @@
+//go:build cgo
+
 package main
 
 import (
@@ -25,16 +27,13 @@ type TrayApp struct {
 	mu sync.RWMutex
 
 	// Menu items
-	mStatus      *systray.MenuItem
-	mStartStop   *systray.MenuItem
-	mSeparator1  *systray.MenuItem
-	mAccounts    *systray.MenuItem
-	mAddAccount  *systray.MenuItem
-	mSeparator2  *systray.MenuItem
-	mCopyURL     *systray.MenuItem
-	mOpenLogs    *systray.MenuItem
-	mSeparator3  *systray.MenuItem
-	mQuit        *systray.MenuItem
+	mStatus     *systray.MenuItem
+	mStartStop  *systray.MenuItem
+	mAccounts   *systray.MenuItem
+	mAddAccount *systray.MenuItem
+	mCopyURL    *systray.MenuItem
+	mOpenLogs   *systray.MenuItem
+	mQuit       *systray.MenuItem
 
 	// Account submenus
 	accountMenus map[string]*systray.MenuItem
@@ -61,7 +60,7 @@ func onReady() {
 	// Set up the tray icon
 	systray.SetIcon(getIcon(false))
 	systray.SetTitle("VibeConduit")
-	systray.SetTooltip("VibeConduit - AI Service Proxy")
+	systray.SetTooltip(fmt.Sprintf("VibeConduit %s - AI Service Proxy", version))
 
 	// Create menu items
 	app.mStatus = systray.AddMenuItem("Status: Connecting...", "Current status")

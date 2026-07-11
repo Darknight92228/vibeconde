@@ -13,11 +13,12 @@ import (
 var (
 	version     = "dev"
 	showVersion = flag.Bool("version", false, "Show version and exit")
-	configPath  = flag.String("config", "", "Path to config file")
 )
 
 func main() {
+	configPath := flag.String("config", "", "Path to config file (unused; reserved for future override)")
 	flag.Parse()
+	_ = configPath
 
 	if *showVersion {
 		fmt.Printf("vibeconduitd version %s\n", version)
