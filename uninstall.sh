@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # VibeConduit Uninstaller
-# Usage: curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/uninstall.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/uninstall.sh | bash
 #
 set -euo pipefail
 

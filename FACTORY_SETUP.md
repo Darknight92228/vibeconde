@@ -31,8 +31,8 @@ VibeConduit manages OAuth tokens, auto-refreshes them, routes requests, and hand
 
 ```bash
 # Clone the repository
-git clone https://github.com/rvbiljouw/vibeconduit.git
-cd vibeconduit
+git clone https://github.com/Darknight92228/vibeconde.git
+cd vibeconde
 
 # Download the CLIProxyAPI binary (same upstream as VibeProxy)
 make download-binary
@@ -51,7 +51,7 @@ make install-systemd
 
 ```bash
 # Download the latest release
-curl -LO https://github.com/rvbiljouw/vibeconduit/releases/latest/download/vibeconduit-amd64.tar.gz
+curl -LO https://github.com/Darknight92228/vibeconde/releases/latest/download/vibeconduit-amd64.tar.gz
 tar xzf vibeconduit-amd64.tar.gz
 cd vibeconduit
 

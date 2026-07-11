@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. VibeConduit is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConduit is currently in beta. Some issues are expected. If you encounter problems, please [open an issue](https://github.com/rvbiljouw/vibeconduit/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConduit is currently in beta. Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -36,7 +36,7 @@ Your AI Tool  →  VibeConduit (localhost:8317)  →  Your Subscriptions
 ### Quick Install (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 This will:
@@ -47,26 +47,26 @@ This will:
 **Options:**
 ```bash
 # Custom install location
-INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
+INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Skip systemd service setup
-INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
+INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install specific version
-VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/install.sh | bash
+VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/master/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/uninstall.sh | bash
 ```
 
 ### From Source
 
 ```bash
 # Clone the repository
-git clone https://github.com/rvbiljouw/vibeconduit.git
-cd vibeconduit
+git clone https://github.com/Darknight92228/vibeconde.git
+cd vibeconde
 
 # Download the CLIProxyAPI binary (required; same upstream as VibeProxy)
 make download-binary

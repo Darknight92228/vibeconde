@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # VibeConduit Installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/rvbiljouw/vibeconduit/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 #
 # Options (via environment variables):
 #   INSTALL_DIR     - Installation directory (default: ~/.local/bin)
@@ -10,7 +10,7 @@
 #
 set -euo pipefail
 
-REPO="rvbiljouw/vibeconduit"
+REPO="Darknight92228/vibeconde"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 INSTALL_SYSTEMD="${INSTALL_SYSTEMD:-true}"
 VERSION="${VERSION:-latest}"
