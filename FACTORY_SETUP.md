@@ -16,7 +16,7 @@ VibeConde manages OAuth tokens, auto-refreshes them, routes requests, and handle
 
 ## Prerequisites
 
-- Linux (tested on Ubuntu 22.04+, Debian 12+, Fedora 38+)
+- Linux (tested on Ubuntu 22.04+/24.04, Debian 12+/Trixie, Fedora 38+; also via Podman Ubuntu/Debian containers)
 - Go 1.22+ (for building from source)
 - Active **Claude Code Pro/Max** subscription for Anthropic access
 - Active **ChatGPT Plus/Pro** subscription for OpenAI Codex access
@@ -36,6 +36,8 @@ curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/insta
 ```
 
 This installs `vibeconde` / `vibeconded` to `~/.local/bin`, places `cli-proxy-api-plus` under `~/.local/share/vibeconde/bin/`, and sets up the systemd user service.
+
+For a clean Ubuntu test environment with Podman, see [Try in Podman (Ubuntu)](README.md#try-in-podman-ubuntu) in the main README (`INSTALL_SYSTEMD=false` inside containers).
 
 ### Option B: Build from Source
 
@@ -93,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.1
+  Version: v0.1.3
 ```
 
 ## Step 3: Connect Your Accounts

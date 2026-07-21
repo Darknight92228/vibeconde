@@ -16,6 +16,7 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 
 **Setup guides:**
 - [Factory CLI Setup →](FACTORY_SETUP.md) — Use Factory Droids with your AI subscriptions
+- [Try in Podman (Ubuntu)](#try-in-podman-ubuntu) — Clean Ubuntu/Debian container install
 
 > **Formerly VibeConduit.** Binaries, systemd units, and XDG paths now use `vibeconde` (for example `~/.config/vibeconde/`). If you have an older install, move config/data from `vibeconduit` directories and reinstall with the new binary names.
 
@@ -61,13 +62,55 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install a specific version
-VERSION=v0.1.1 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+VERSION=v0.1.3 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/uninstall.sh | bash
 ```
+
+### Try in Podman (Ubuntu)
+
+Useful for a clean Ubuntu install without touching the host. Example with Ubuntu 24.04:
+
+```bash
+# Start a long-running Ubuntu container
+podman pull docker.io/library/ubuntu:24.04
+podman rm -f vibeconde-ubuntu 2>/dev/null || true
+podman run -d --name vibeconde-ubuntu --hostname vibeconde-ubuntu \
+  docker.io/library/ubuntu:24.04 sleep infinity
+
+# Enter the container
+podman exec -it vibeconde-ubuntu bash
+```
+
+Inside the container:
+
+```bash
+apt-get update && apt-get install -y curl ca-certificates
+
+# Skip systemd inside containers (no user session bus)
+INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+
+export PATH="$HOME/.local/bin:$PATH"
+vibeconde version
+vibeconde start
+vibeconde status
+
+# Optional smoke check
+curl -s http://127.0.0.1:8317/
+```
+
+When finished on the host:
+
+```bash
+podman stop vibeconde-ubuntu
+# or remove entirely:
+podman rm -f vibeconde-ubuntu
+```
+
+> Debian works the same way (`docker.io/library/debian:trixie`). OAuth logins that need a browser are awkward in a headless container — use the host (or forward a display) for `vibeconde login …`.
 
 ### From Source
 

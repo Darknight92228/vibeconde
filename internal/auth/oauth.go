@@ -215,25 +215,48 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 		}
 	}
 
-	// xAI / Grok CLI device flow
+	// xAI / Grok CLI device flow — wait for verification URL / user_code
 	if opts.Service == ServiceXAI {
-		code := extractXAIUserCode(output)
-		if code != "" {
-			copyToClipboard(code)
+		deadline := time.Now().Add(8 * time.Second)
+		var code, verifyURL string
+		for time.Now().Before(deadline) {
+			outputMu.Lock()
+			output = outputBuf.String()
+			outputMu.Unlock()
+			code = extractXAIUserCode(output)
+			verifyURL = extractXAIVerifyURL(output)
+			if code != "" || verifyURL != "" {
+				break
+			}
+			time.Sleep(250 * time.Millisecond)
+		}
+		if verifyURL == "" && code != "" {
+			verifyURL = "https://accounts.x.ai/oauth2/device?user_code=" + code
+		}
+		if code != "" || verifyURL != "" {
+			if code != "" {
+				copyToClipboard(code)
+			}
+			msg := "xAI / Grok authentication started.\n\n"
+			if verifyURL != "" {
+				msg += "Open this URL in your browser:\n" + verifyURL + "\n\n"
+			}
+			if code != "" {
+				msg += "User code: " + code + " (copied to clipboard if available)\n\n"
+			}
+			msg += "Approve the login, then run: vibeconde accounts"
 			return &LoginResult{
 				Success:    true,
-				Message:    fmt.Sprintf("xAI / Grok authentication started.\n\nUser code copied to clipboard: %s\n\nComplete login in the browser (or at the verification URL printed above).", code),
+				Message:    msg,
 				DeviceCode: code,
 				InProgress: true,
 			}, nil
 		}
-		if strings.Contains(output, "Waiting for xAI") || strings.Contains(output, "xAI authentication") {
-			return &LoginResult{
-				Success:    true,
-				Message:    "xAI / Grok authentication started.\n\nComplete the device login in your browser.",
-				InProgress: true,
-			}, nil
-		}
+		return &LoginResult{
+			Success:    true,
+			Message:    "xAI / Grok authentication started.\n\nWaiting for device code…\nIf no URL appears, check daemon logs: vibeconde logs -f",
+			InProgress: true,
+		}, nil
 	}
 
 	// Check if browser was opened
@@ -320,8 +343,9 @@ func extractDeviceCode(output string) string {
 // extractXAIUserCode extracts the xAI device-flow user_code from login output.
 func extractXAIUserCode(output string) string {
 	patterns := []string{
-		`(?i)user[_ ]?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
-		`(?i)enter (?:the )?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
+		`(?i)user[_ ]?code[:\s=]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
+		`(?i)enter (?:this )?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
+		`user_code=([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
 		`([A-Z0-9]{4}-[A-Z0-9]{4})`,
 	}
 	for _, pattern := range patterns {
@@ -332,6 +356,12 @@ func extractXAIUserCode(output string) string {
 		}
 	}
 	return ""
+}
+
+// extractXAIVerifyURL extracts the xAI device verification URL from login output.
+func extractXAIVerifyURL(output string) string {
+	re := regexp.MustCompile(`https://accounts\.x\.ai/oauth2/device\?user_code=[A-Z0-9-]+`)
+	return re.FindString(output)
 }
 
 // copyToClipboard copies text to the system clipboard.
