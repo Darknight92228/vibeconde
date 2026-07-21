@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=VibeConduit
+Name=VibeConde
 Comment=AI Service Proxy System Tray
-Exec=/usr/bin/vibeconduit-tray
-Icon=vibeconduit
+Exec=/usr/bin/vibeconde-tray
+Icon=vibeconde
 Terminal=false
 Categories=Development;Utility;
 StartupNotify=false

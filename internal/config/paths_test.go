@@ -108,8 +108,8 @@ func TestConfigDir(t *testing.T) {
 	if !filepath.IsAbs(dir) {
 		t.Errorf("ConfigDir() = %q, should be absolute path", dir)
 	}
-	if filepath.Base(dir) != "vibeconduit" {
-		t.Errorf("ConfigDir() = %q, should end with vibeconduit", dir)
+	if filepath.Base(dir) != "vibeconde" {
+		t.Errorf("ConfigDir() = %q, should end with vibeconde", dir)
 	}
 }
 
@@ -125,8 +125,8 @@ func TestDataDir(t *testing.T) {
 	if !filepath.IsAbs(dir) {
 		t.Errorf("DataDir() = %q, should be absolute path", dir)
 	}
-	if filepath.Base(dir) != "vibeconduit" {
-		t.Errorf("DataDir() = %q, should end with vibeconduit", dir)
+	if filepath.Base(dir) != "vibeconde" {
+		t.Errorf("DataDir() = %q, should end with vibeconde", dir)
 	}
 }
 
@@ -135,36 +135,36 @@ func TestStateDir(t *testing.T) {
 	if !filepath.IsAbs(dir) {
 		t.Errorf("StateDir() = %q, should be absolute path", dir)
 	}
-	if filepath.Base(dir) != "vibeconduit" {
-		t.Errorf("StateDir() = %q, should end with vibeconduit", dir)
+	if filepath.Base(dir) != "vibeconde" {
+		t.Errorf("StateDir() = %q, should end with vibeconde", dir)
 	}
 }
 
 func TestRuntimePath(t *testing.T) {
 	path := RuntimePath()
-	if filepath.Base(path) != "vibeconduit" {
-		t.Errorf("RuntimePath() = %q, should end with vibeconduit", path)
+	if filepath.Base(path) != "vibeconde" {
+		t.Errorf("RuntimePath() = %q, should end with vibeconde", path)
 	}
 }
 
 func TestSocketPath(t *testing.T) {
 	path := SocketPath()
-	if filepath.Base(path) != "vibeconduit.sock" {
-		t.Errorf("SocketPath() = %q, should end with vibeconduit.sock", path)
+	if filepath.Base(path) != "vibeconde.sock" {
+		t.Errorf("SocketPath() = %q, should end with vibeconde.sock", path)
 	}
 }
 
 func TestPIDFile(t *testing.T) {
 	path := PIDFile()
-	if filepath.Base(path) != "vibeconduit.pid" {
-		t.Errorf("PIDFile() = %q, should end with vibeconduit.pid", path)
+	if filepath.Base(path) != "vibeconde.pid" {
+		t.Errorf("PIDFile() = %q, should end with vibeconde.pid", path)
 	}
 }
 
 func TestLogFile(t *testing.T) {
 	path := LogFile()
-	if filepath.Base(path) != "vibeconduit.log" {
-		t.Errorf("LogFile() = %q, should end with vibeconduit.log", path)
+	if filepath.Base(path) != "vibeconde.log" {
+		t.Errorf("LogFile() = %q, should end with vibeconde.log", path)
 	}
 }
 

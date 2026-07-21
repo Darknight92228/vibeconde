@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/config"
 )
 
 const customProviderAuthType = "openai-compat"

@@ -15,7 +15,7 @@ import (
 	"github.com/gen2brain/beeep"
 	"github.com/getlantern/systray"
 
-	"github.com/rvbiljouw/vibeconduit/internal/ipc"
+	"github.com/Darknight92228/vibeconde/internal/ipc"
 )
 
 var (
@@ -59,8 +59,8 @@ func onReady() {
 
 	// Set up the tray icon
 	systray.SetIcon(getIcon(false))
-	systray.SetTitle("VibeConduit")
-	systray.SetTooltip(fmt.Sprintf("VibeConduit %s - AI Service Proxy", version))
+	systray.SetTitle("VibeConde")
+	systray.SetTooltip(fmt.Sprintf("VibeConde %s - AI Service Proxy", version))
 
 	// Create menu items
 	app.mStatus = systray.AddMenuItem("Status: Connecting...", "Current status")
@@ -80,7 +80,7 @@ func onReady() {
 
 	systray.AddSeparator()
 
-	app.mQuit = systray.AddMenuItem("Quit", "Quit VibeConduit")
+	app.mQuit = systray.AddMenuItem("Quit", "Quit VibeConde")
 
 	// Start the main loop
 	go app.run()
@@ -153,7 +153,7 @@ func (app *TrayApp) connectToDaemon() {
 
 func (app *TrayApp) tryStartDaemon() {
 	// Try systemd first
-	cmd := exec.Command("systemctl", "--user", "start", "vibeconduit")
+	cmd := exec.Command("systemctl", "--user", "start", "vibeconde")
 	if err := cmd.Run(); err == nil {
 		time.Sleep(2 * time.Second)
 		app.connectToDaemon()
@@ -161,13 +161,13 @@ func (app *TrayApp) tryStartDaemon() {
 	}
 
 	// Try direct start
-	daemonPath, err := exec.LookPath("vibeconduitd")
+	daemonPath, err := exec.LookPath("vibeconded")
 	if err != nil {
 		// Try common locations
 		paths := []string{
-			"/usr/local/bin/vibeconduitd",
-			"/usr/bin/vibeconduitd",
-			os.ExpandEnv("$HOME/.local/bin/vibeconduitd"),
+			"/usr/local/bin/vibeconded",
+			"/usr/bin/vibeconded",
+			os.ExpandEnv("$HOME/.local/bin/vibeconded"),
 		}
 		for _, p := range paths {
 			if _, err := os.Stat(p); err == nil {
@@ -178,7 +178,7 @@ func (app *TrayApp) tryStartDaemon() {
 	}
 
 	if daemonPath == "" {
-		app.notify("VibeConduit", "Daemon not found. Please install vibeconduitd.")
+		app.notify("VibeConde", "Daemon not found. Please install vibeconded.")
 		return
 	}
 
@@ -186,7 +186,7 @@ func (app *TrayApp) tryStartDaemon() {
 	cmd.Stdout = nil
 	cmd.Stderr = nil
 	if err := cmd.Start(); err != nil {
-		app.notify("VibeConduit", fmt.Sprintf("Failed to start daemon: %v", err))
+		app.notify("VibeConde", fmt.Sprintf("Failed to start daemon: %v", err))
 		return
 	}
 	cmd.Process.Release()
@@ -216,9 +216,9 @@ func (app *TrayApp) listenNotifications() {
 				app.updateUI()
 
 				if params.Running {
-					app.notify("VibeConduit", "Proxy started")
+					app.notify("VibeConde", "Proxy started")
 				} else {
-					app.notify("VibeConduit", "Proxy stopped")
+					app.notify("VibeConde", "Proxy stopped")
 				}
 			}
 
@@ -303,7 +303,7 @@ func (app *TrayApp) updateUI() {
 
 	if !daemonOnline {
 		systray.SetIcon(getIcon(false))
-		systray.SetTooltip("VibeConduit - Daemon offline")
+		systray.SetTooltip("VibeConde - Daemon offline")
 		app.mStatus.SetTitle("Status: Daemon offline")
 		app.mStartStop.SetTitle("Start Daemon")
 		app.mStartStop.Enable()
@@ -312,12 +312,12 @@ func (app *TrayApp) updateUI() {
 
 	if proxyRunning {
 		systray.SetIcon(getIcon(true))
-		systray.SetTooltip("VibeConduit - Running")
+		systray.SetTooltip("VibeConde - Running")
 		app.mStatus.SetTitle("Status: Running")
 		app.mStartStop.SetTitle("Stop Proxy")
 	} else {
 		systray.SetIcon(getIcon(false))
-		systray.SetTooltip("VibeConduit - Stopped")
+		systray.SetTooltip("VibeConde - Stopped")
 		app.mStatus.SetTitle("Status: Stopped")
 		app.mStartStop.SetTitle("Start Proxy")
 	}
@@ -350,13 +350,13 @@ func (app *TrayApp) toggleProxy() {
 	}
 
 	if err != nil {
-		app.notify("VibeConduit", fmt.Sprintf("Error: %v", err))
+		app.notify("VibeConde", fmt.Sprintf("Error: %v", err))
 	}
 }
 
 func (app *TrayApp) showAddAccountMenu() {
 	// Launch terminal with login command selection
-	services := []string{"claude", "codex", "copilot", "gemini", "kimi", "qwen", "antigravity", "zai"}
+	services := []string{"claude", "codex", "copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "zai"}
 
 	// Use zenity or kdialog if available for a simple selection
 	if path, err := exec.LookPath("zenity"); err == nil {
@@ -367,7 +367,11 @@ func (app *TrayApp) showAddAccountMenu() {
 			"codex", "Codex",
 			"copilot", "GitHub Copilot",
 			"gemini", "Google Gemini",
-			"antigravity", "Antigravity")
+			"kimi", "Kimi",
+			"qwen", "Qwen",
+			"antigravity", "Antigravity",
+			"xai", "xAI / Grok CLI",
+			"zai", "Z.AI GLM")
 		output, err := cmd.Output()
 		if err == nil {
 			service := strings.TrimSpace(string(output))
@@ -380,7 +384,7 @@ func (app *TrayApp) showAddAccountMenu() {
 
 	// Fallback: show notification with instructions
 	app.notify("Add Account",
-		fmt.Sprintf("Run in terminal:\nvibeconduit login <service>\n\nServices: %s",
+		fmt.Sprintf("Run in terminal:\nvibeconde login <service>\n\nServices: %s",
 			strings.Join(services, ", ")))
 }
 
@@ -390,7 +394,7 @@ func (app *TrayApp) startLogin(service string) {
 	app.mu.RUnlock()
 
 	if client == nil {
-		app.notify("VibeConduit", "Daemon not connected")
+		app.notify("VibeConde", "Daemon not connected")
 		return
 	}
 
@@ -411,10 +415,10 @@ func (app *TrayApp) startLogin(service string) {
 func (app *TrayApp) copyProxyURL() {
 	url := "http://127.0.0.1:8317"
 	if err := copyToClipboard(url); err != nil {
-		app.notify("VibeConduit", fmt.Sprintf("Failed to copy: %v", err))
+		app.notify("VibeConde", fmt.Sprintf("Failed to copy: %v", err))
 		return
 	}
-	app.notify("VibeConduit", "Proxy URL copied to clipboard")
+	app.notify("VibeConde", "Proxy URL copied to clipboard")
 }
 
 func (app *TrayApp) openLogs() {
@@ -423,10 +427,10 @@ func (app *TrayApp) openLogs() {
 		name string
 		args []string
 	}{
-		{"gnome-terminal", []string{"--", "vibeconduit", "logs", "-f"}},
-		{"konsole", []string{"-e", "vibeconduit", "logs", "-f"}},
-		{"xfce4-terminal", []string{"-e", "vibeconduit logs -f"}},
-		{"xterm", []string{"-e", "vibeconduit", "logs", "-f"}},
+		{"gnome-terminal", []string{"--", "vibeconde", "logs", "-f"}},
+		{"konsole", []string{"-e", "vibeconde", "logs", "-f"}},
+		{"xfce4-terminal", []string{"-e", "vibeconde logs -f"}},
+		{"xterm", []string{"-e", "vibeconde", "logs", "-f"}},
 	}
 
 	for _, t := range terminals {
@@ -437,7 +441,7 @@ func (app *TrayApp) openLogs() {
 		}
 	}
 
-	app.notify("VibeConduit", "No terminal found. Run: vibeconduit logs -f")
+	app.notify("VibeConde", "No terminal found. Run: vibeconde logs -f")
 }
 
 func (app *TrayApp) quit() {

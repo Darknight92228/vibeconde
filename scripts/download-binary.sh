@@ -2,7 +2,7 @@
 #
 # Download CLIProxyAPI binary for Linux
 # Mirrors vibeproxy's upstream (router-for-me/CLIProxyAPI) and installs it as
-# cli-proxy-api-plus for compatibility with existing VibeConduit paths.
+# cli-proxy-api-plus for compatibility with existing VibeConde paths.
 #
 
 set -e
@@ -83,7 +83,7 @@ if [ -z "$BINARY" ] || [ ! -f "$BINARY" ]; then
     exit 1
 fi
 
-# Copy to target using the historical VibeConduit binary name
+# Copy to target using the historical VibeConde binary name
 TARGET_FILE="$TARGET_DIR/cli-proxy-api-plus"
 cp "$BINARY" "$TARGET_FILE"
 chmod +x "$TARGET_FILE"

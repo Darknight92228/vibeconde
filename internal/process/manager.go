@@ -13,9 +13,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/auth"
-	"github.com/rvbiljouw/vibeconduit/internal/config"
-	"github.com/rvbiljouw/vibeconduit/pkg/ringbuffer"
+	"github.com/Darknight92228/vibeconde/internal/auth"
+	"github.com/Darknight92228/vibeconde/internal/config"
+	"github.com/Darknight92228/vibeconde/pkg/ringbuffer"
 )
 
 // Manager handles the lifecycle of the cli-proxy-api-plus process.

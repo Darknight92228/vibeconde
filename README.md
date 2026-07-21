@@ -1,29 +1,36 @@
-# VibeConduit
+# VibeConde
 
 **VibeProxy for Linux** — Use your Claude Code, ChatGPT, Gemini, and other AI subscriptions with any coding tool.
 
-> Looking for VibeProxy on Linux? This is it. VibeConduit is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
+> Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConduit is currently in beta. Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta. Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
-If you use [VibeProxy](https://github.com/automazeio/vibeproxy) on macOS to route AI requests through your existing subscriptions, **VibeConduit is the equivalent for Linux**. It lets you use tools like [Factory CLI (Droid)](https://app.factory.ai), Cursor, Continue, and other AI coding assistants with your personal Claude Code Pro/Max, ChatGPT Plus/Pro, Gemini, Qwen, and Antigravity accounts — no separate API keys required.
+If you use [VibeProxy](https://github.com/automazeio/vibeproxy) on macOS to route AI requests through your existing subscriptions, **VibeConde is the equivalent for Linux**. It lets you use tools like [Factory CLI (Droid)](https://app.factory.ai), Cursor, Continue, and other AI coding assistants with your personal Claude Code Pro/Max, ChatGPT Plus/Pro, Gemini, Kimi, Qwen, Antigravity, xAI/Grok, and Z.AI accounts — no separate API keys required for OAuth providers.
 
 ```
-Your AI Tool  →  VibeConduit (localhost:8317)  →  Your Subscriptions
+Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ```
+
+**Setup guides:**
+- [Factory CLI Setup →](FACTORY_SETUP.md) — Use Factory Droids with your AI subscriptions
+
+> **Formerly VibeConduit.** Binaries, systemd units, and XDG paths now use `vibeconde` (for example `~/.config/vibeconde/`). If you have an older install, move config/data from `vibeconduit` directories and reinstall with the new binary names.
 
 ## Features
 
-- Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Qwen, Antigravity, GitHub Copilot)
-- Latest Anthropic models (Opus 4.7, Sonnet 4.6) via up-to-date CLIProxyAPI
+- Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
+- Anthropic models (Opus 4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI (`make download-binary` to refresh)
 - Extended thinking support for Claude models via model name suffixes (adaptive for Opus 4.6/4.7)
-- Copilot model aliases (`ghcp-op-46`, `ghcp-son-46`, `ghcp-haik-45`)
+- Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
-- Background daemon with systemd integration
+- Background daemon with systemd user-service integration
 - Command-line interface for management
-- System tray GUI (optional)
+- Optional system tray GUI
+- Optional Vercel AI Gateway routing for Claude
+- Optional Amp CLI integration (disabled by default)
 
 ## Requirements
 
@@ -40,9 +47,10 @@ curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/insta
 ```
 
 This will:
-- Download the latest release for your architecture
-- Install binaries to `~/.local/bin`
-- Set up a systemd user service
+- Download the latest release for your architecture (`vibeconde-linux-amd64.tar.gz` or `vibeconde-linux-arm64.tar.gz`)
+- Install `vibeconde` and `vibeconded` to `~/.local/bin`
+- Install `cli-proxy-api-plus` under `~/.local/share/vibeconde/bin/`
+- Set up a systemd user service (`vibeconde.service`)
 
 **Options:**
 ```bash
@@ -52,8 +60,8 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 # Skip systemd service setup
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
-# Install specific version
-VERSION=v0.1.0 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+# Install a specific version
+VERSION=v0.1.1 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
@@ -83,9 +91,12 @@ make install PREFIX=$HOME/.local
 
 ### What Gets Installed
 
-- `vibeconduitd` - Background daemon
-- `vibeconduit` - CLI tool
-- `cli-proxy-api-plus` - Proxy backend binary (CLIProxyAPI, in `$PREFIX/share/vibeconduit/bin/`)
+| Binary / asset | Role |
+|----------------|------|
+| `vibeconded` | Background daemon |
+| `vibeconde` | CLI |
+| `vibeconde-tray` | Optional system tray (build with `make build-tray`) |
+| `cli-proxy-api-plus` | Proxy backend (CLIProxyAPI), under `$PREFIX/share/vibeconde/bin/` or `~/.local/share/vibeconde/bin/` |
 
 ### Systemd Service (Optional)
 
@@ -95,8 +106,8 @@ make install-systemd
 
 # Enable and start the service
 systemctl --user daemon-reload
-systemctl --user enable vibeconduit
-systemctl --user start vibeconduit
+systemctl --user enable vibeconde
+systemctl --user start vibeconde
 ```
 
 ## Usage
@@ -105,57 +116,63 @@ systemctl --user start vibeconduit
 
 ```bash
 # Start the daemon
-vibeconduit start
+vibeconde start
 
 # Check status
-vibeconduit status
+vibeconde status
 
 # View logs
-vibeconduit logs
-vibeconduit logs -f  # Follow mode
+vibeconde logs
+vibeconde logs -f  # Follow mode
 
 # Stop the daemon
-vibeconduit stop
+vibeconde stop
 
-# Login to services (OAuth)
-vibeconduit login claude
-vibeconduit login codex
-vibeconduit login copilot
-vibeconduit login gemini
-vibeconduit login kimi
-vibeconduit login qwen --email you@example.com
-vibeconduit login antigravity
+# Login to services (OAuth / device code / API key)
+vibeconde login claude
+vibeconde login codex
+vibeconde login copilot
+vibeconde login gemini
+vibeconde login kimi
+vibeconde login qwen --email you@example.com
+vibeconde login antigravity
+vibeconde login xai
+# aliases also work: vibeconde login grok
+vibeconde login zai --api-key YOUR_ZAI_KEY
 
-# Z.AI GLM (API key, not OAuth)
-vibeconduit login zai --api-key YOUR_ZAI_KEY
-# or:
-vibeconduit zai add YOUR_ZAI_KEY
-vibeconduit zai list
-vibeconduit zai remove <id>
+# Logout
+vibeconde logout claude
+vibeconde logout codex <account>
+vibeconde logout xai
 
-# Enable / disable providers (writes oauth-excluded-models into merged backend config)
-vibeconduit provider list
-vibeconduit provider enable claude
-vibeconduit provider disable codex
-vibeconduit provider key-add my-provider YOUR_API_KEY
+# Z.AI GLM key management
+vibeconde zai add YOUR_ZAI_KEY
+vibeconde zai list
+vibeconde zai remove <id>
+
+# Enable / disable providers (affects merged backend config)
+vibeconde provider list
+vibeconde provider enable claude
+vibeconde provider disable codex
+vibeconde provider key-add my-provider YOUR_API_KEY
 
 # List accounts
-vibeconduit accounts
+vibeconde accounts
 
 # Show version
-vibeconduit version
+vibeconde version
 ```
 
 ### Running in Foreground
 
 ```bash
 # For debugging
-vibeconduit start -f
+vibeconde start -f
 ```
 
 ## Configuration
 
-Configuration is stored in `~/.config/vibeconduit/config.yaml`:
+Configuration is stored in `~/.config/vibeconde/config.yaml`:
 
 ```yaml
 server:
@@ -168,7 +185,7 @@ thinking:
   minimum_headroom: 1024
   headroom_ratio: 0.1
 
-# Optional: per-provider enable toggles (mirrors vibeproxy)
+# Optional: per-provider enable toggles (mirrors VibeProxy)
 providers:
   enabled:
     claude: true
@@ -178,6 +195,7 @@ providers:
     qwen: true
     github-copilot: true
     antigravity: true
+    xai: true
     zai: true
 
 # Optional: route Claude requests via Vercel AI Gateway
@@ -206,8 +224,8 @@ logging:
   max_lines: 1000     # In-memory log buffer size
 ```
 
-At startup, VibeConduit composes the CLIProxyAPI backend config into `~/.cli-proxy-api/merged-config.yaml` from:
-bundled `config.yaml`, optional `~/.config/vibeconduit/proxy-config.yaml`, Z.AI / custom provider keys, and `providers.enabled`.
+At startup, VibeConde composes the CLIProxyAPI backend config into `~/.cli-proxy-api/merged-config.yaml` from:
+bundled `config.yaml`, optional `~/.config/vibeconde/proxy-config.yaml`, Z.AI / custom provider keys, and `providers.enabled`.
 
 ### Security Notes
 
@@ -237,35 +255,40 @@ Antigravity Claude models (`gemini-claude-*-thinking`) pass through with the bet
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                     vibeconduitd                         │
-│  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐  │
-│  │ IPC Server  │  │ThinkingProxy │  │ ProcessManager│  │
-│  │ (socket)    │  │ (port 8317)  │  │               │  │
-│  └──────┬──────┘  └───────┬──────┘  └───────┬───────┘  │
-└─────────┼─────────────────┼─────────────────┼──────────┘
+│                      vibeconded                         │
+│  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐   │
+│  │ IPC Server  │  │ThinkingProxy │  │ ProcessManager│   │
+│  │ (socket)    │  │ (port 8317)  │  │               │   │
+│  └──────┬──────┘  └───────┬──────┘  └───────┬───────┘   │
+└─────────┼─────────────────┼─────────────────┼───────────┘
           │                 │                 │
           │                 ▼                 ▼
-┌─────────┴────┐    ┌──────────────┐  ┌──────────────────┐
-│ vibeconduit  │    │CLIProxyAPI   │  │ ~/.cli-proxy-api │
-│ (CLI)        │    │(port 8318)   │  │ (auth files)     │
-└──────────────┘    └──────────────┘  └──────────────────┘
+┌─────────┴──────┐  ┌──────────────┐  ┌──────────────────┐
+│ vibeconde      │  │ CLIProxyAPI  │  │ ~/.cli-proxy-api │
+│ (CLI)          │  │ (port 8318)  │  │ (auth files)     │
+└────────────────┘  └──────────────┘  └──────────────────┘
 ```
 
 ## File Locations
 
 | Purpose | Path |
 |---------|------|
-| Configuration | `~/.config/vibeconduit/config.yaml` |
+| Configuration | `~/.config/vibeconde/config.yaml` |
+| Optional proxy overrides | `~/.config/vibeconde/proxy-config.yaml` |
 | Auth credentials | `~/.cli-proxy-api/` |
-| Logs | `~/.local/state/vibeconduit/` |
-| Runtime (socket, PID) | `$XDG_RUNTIME_DIR/vibeconduit/` |
-| Binary data | `~/.local/share/vibeconduit/` |
+| Merged backend config | `~/.cli-proxy-api/merged-config.yaml` |
+| Logs | `~/.local/state/vibeconde/` |
+| Runtime (socket, PID) | `$XDG_RUNTIME_DIR/vibeconde/` |
+| Binary data | `~/.local/share/vibeconde/` |
 
 ## Development
 
 ```bash
-# Build
+# Build daemon + CLI
 make build
+
+# Build tray (needs GTK / appindicator libs)
+make build-tray
 
 # Run tests
 make test
@@ -277,16 +300,19 @@ make fmt
 make run-daemon
 ```
 
+Go module: `github.com/Darknight92228/vibeconde`
+
 ## License
 
 MIT License - see [LICENSE](LICENSE).
 
 ## Acknowledgments
 
-VibeConduit is the Linux port/equivalent of [VibeProxy](https://github.com/automazeio/vibeproxy) for macOS by Automaze, Ltd. Built on top of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI).
+VibeConde is the Linux port/equivalent of [VibeProxy](https://github.com/automazeio/vibeproxy) for macOS by Automaze, Ltd. Built on top of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI).
 
 ## See Also
 
-- [VibeProxy](https://github.com/automazeio/vibeproxy) - The original macOS app (if you're on Mac, use this instead)
-- [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) - The underlying proxy engine
-- [Factory CLI](https://docs.factory.ai/cli) - AI coding assistant that works great with VibeConduit
+- [Factory CLI Setup](FACTORY_SETUP.md) — Step-by-step Factory (Droid) configuration
+- [VibeProxy](https://github.com/automazeio/vibeproxy) — The original macOS app (if you're on Mac, use this instead)
+- [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) — The underlying proxy engine
+- [Factory CLI](https://docs.factory.ai/cli) — AI coding assistant that works great with VibeConde

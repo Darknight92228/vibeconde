@@ -50,6 +50,6 @@ jobs:
           body: |
             Updates bundled CLIProxyAPI to version [${{ steps.check.outputs.NEW_VERSION }}](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v${{ steps.check.outputs.NEW_VERSION }}).
 
-            This aligns VibeConduit with the same upstream used by VibeProxy (macOS).
+            This aligns VibeConde with the same upstream used by VibeProxy (macOS).
           branch: bump-cliproxyapi-${{ steps.check.outputs.NEW_VERSION }}
           delete-branch: true

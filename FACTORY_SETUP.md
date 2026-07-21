@@ -1,23 +1,23 @@
-# Using Factory AI with VibeConduit (Linux)
+# Using Factory AI with VibeConde (Linux)
 
-A simplified guide for using Factory CLI (Droid) with your personal Claude and ChatGPT subscriptions through VibeConduit on Linux.
+A simplified guide for using Factory CLI (Droid) with your personal Claude and ChatGPT subscriptions through VibeConde on Linux.
 
 ## What is This?
 
-This guide shows you how to use [Factory CLI](https://app.factory.ai/r/FM8BJHFQ) with your personal Claude Code Pro/Max and ChatGPT Plus/Pro subscriptions instead of paying for separate API access. VibeConduit acts as a bridge that handles authentication and routing automatically.
+This guide shows you how to use [Factory CLI](https://app.factory.ai/r/FM8BJHFQ) with your personal Claude Code Pro/Max and ChatGPT Plus/Pro subscriptions instead of paying for separate API access. VibeConde acts as a bridge that handles authentication and routing automatically.
 
 **How it works:**
 
 ```
-Factory CLI  →  VibeConduit  →  [OAuth Authentication]  →  Claude / ChatGPT APIs
+Factory CLI  →  VibeConde  →  [OAuth Authentication]  →  Claude / ChatGPT APIs
 ```
 
-VibeConduit manages OAuth tokens, auto-refreshes them, routes requests, and handles API format conversion — all automatically in the background.
+VibeConde manages OAuth tokens, auto-refreshes them, routes requests, and handles API format conversion — all automatically in the background.
 
 ## Prerequisites
 
 - Linux (tested on Ubuntu 22.04+, Debian 12+, Fedora 38+)
-- Go 1.21+ (for building from source)
+- Go 1.22+ (for building from source)
 - Active **Claude Code Pro/Max** subscription for Anthropic access
 - Active **ChatGPT Plus/Pro** subscription for OpenAI Codex access
 - **Google account** for Antigravity access (provides Gemini 3.1/3 Pro models - optional)
@@ -25,9 +25,19 @@ VibeConduit manages OAuth tokens, auto-refreshes them, routes requests, and hand
 - **Google Cloud account** with Gemini API access for Gemini 2.x models (optional)
 - Factory CLI installed: `curl -fsSL https://app.factory.ai/cli | sh`
 
-## Step 1: Install VibeConduit
+> See the main [README](README.md) for general VibeConde install, config, and architecture. This guide focuses on Factory CLI.
 
-### Option A: Build from Source
+## Step 1: Install VibeConde
+
+### Option A: Quick Install (Recommended)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+```
+
+This installs `vibeconde` / `vibeconded` to `~/.local/bin`, places `cli-proxy-api-plus` under `~/.local/share/vibeconde/bin/`, and sets up the systemd user service.
+
+### Option B: Build from Source
 
 ```bash
 # Clone the repository
@@ -37,7 +47,7 @@ cd vibeconde
 # Download the CLIProxyAPI binary (same upstream as VibeProxy)
 make download-binary
 
-# Build VibeConduit
+# Build VibeConde
 make build
 
 # Install to ~/.local/bin (or /usr/local/bin with sudo)
@@ -47,42 +57,43 @@ make install PREFIX=$HOME/.local
 make install-systemd
 ```
 
-### Option B: Install from Release
+### Option C: Manual Release Tarball
 
 ```bash
-# Download the latest release
-curl -LO https://github.com/Darknight92228/vibeconde/releases/latest/download/vibeconduit-amd64.tar.gz
-tar xzf vibeconduit-amd64.tar.gz
-cd vibeconduit
-
-# Install
-sudo make install
+# amd64 example — use vibeconde-linux-arm64.tar.gz on ARM
+curl -LO https://github.com/Darknight92228/vibeconde/releases/latest/download/vibeconde-linux-amd64.tar.gz
+tar xzf vibeconde-linux-amd64.tar.gz
+mkdir -p ~/.local/bin ~/.local/share/vibeconde/bin
+install -m 755 vibeconde vibeconded ~/.local/bin/
+install -m 755 cli-proxy-api-plus ~/.local/share/vibeconde/bin/
 ```
+
+Ensure `~/.local/bin` is on your `PATH`.
 
 ## Step 2: Start the Daemon
 
 ```bash
-# Start the daemon (runs in background)
-vibeconduitd &
+# Preferred: start via CLI (manages the daemon)
+vibeconde start
 
 # Or use systemd (if installed)
-systemctl --user start vibeconduit
-systemctl --user enable vibeconduit  # Auto-start on login
+systemctl --user start vibeconde
+systemctl --user enable vibeconde  # Auto-start on login
 ```
 
 Verify it's running:
 
 ```bash
-vibeconduit status
+vibeconde status
 ```
 
-You should see:
+You should see something like:
 ```
 Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: 1.0.0
+  Version: v0.1.1
 ```
 
 ## Step 3: Connect Your Accounts
@@ -92,7 +103,7 @@ Use the CLI to authenticate with each service:
 ### Claude Code (Required for Claude models)
 
 ```bash
-vibeconduit login claude
+vibeconde login claude
 ```
 
 Your browser will open for authentication. Complete the login process.
@@ -100,7 +111,7 @@ Your browser will open for authentication. Complete the login process.
 ### Codex (Required for GPT models)
 
 ```bash
-vibeconduit login codex
+vibeconde login codex
 ```
 
 Follow the browser authentication process.
@@ -108,7 +119,7 @@ Follow the browser authentication process.
 ### GitHub Copilot (Optional)
 
 ```bash
-vibeconduit login copilot
+vibeconde login copilot
 ```
 
 A device code will be copied to your clipboard. Paste it in the browser to authenticate.
@@ -118,7 +129,7 @@ Provides access to Claude Opus 4.6, Sonnet 4.6, Haiku 4.5, GPT-5.5, GPT-5.3-Code
 ### Gemini (Optional - for Gemini 2.x models)
 
 ```bash
-vibeconduit login gemini
+vibeconde login gemini
 ```
 
 Sign in with your Google account and select a Google Cloud project.
@@ -126,21 +137,44 @@ Sign in with your Google account and select a Google Cloud project.
 ### Antigravity (Optional - for Gemini 3.1/3 Pro and gemini-claude-*)
 
 ```bash
-vibeconduit login antigravity
+vibeconde login antigravity
 ```
 
 Sign in with your Google account to access Gemini 3.1/3 Pro and Claude-via-Antigravity models.
 
+### Kimi (Optional)
+
+```bash
+vibeconde login kimi
+```
+
+### xAI / Grok CLI (Optional)
+
+```bash
+vibeconde login xai
+# aliases: vibeconde login grok
+```
+
+Uses the same OAuth device flow as Grok CLI / xAI (`--xai-login` in CLIProxyAPI). Auth is stored under `~/.cli-proxy-api/xai-*.json`. Multiple Grok accounts can be added; they round-robin through `localhost:8317` like other providers.
+
 ### Qwen (Optional)
 
 ```bash
-vibeconduit login qwen --email your@email.com
+vibeconde login qwen --email your@email.com
+```
+
+### Z.AI GLM (Optional - API key)
+
+```bash
+vibeconde login zai --api-key YOUR_ZAI_KEY
+# or:
+vibeconde zai add YOUR_ZAI_KEY
 ```
 
 ### Verify Your Accounts
 
 ```bash
-vibeconduit accounts
+vibeconde accounts
 ```
 
 You should see your connected accounts:
@@ -453,24 +487,34 @@ Edit your Factory configuration file at `~/.factory/config.json`:
    ```
    Then choose from your configured models.
 
-3. **Start coding!** Factory will route all requests through VibeConduit.
+3. **Start coding!** Factory will route all requests through VibeConde.
 
 ## CLI Reference
 
 ```bash
 # Daemon control
-vibeconduit start              # Start the proxy
-vibeconduit stop               # Stop the proxy
-vibeconduit status             # Check status
+vibeconde start              # Start the proxy
+vibeconde stop               # Stop the proxy
+vibeconde status             # Check status
+vibeconde start -f           # Foreground (debug)
 
 # Account management
-vibeconduit accounts           # List all accounts
-vibeconduit login <service>    # Login to a service
-vibeconduit logout <service>   # Logout from a service
+vibeconde accounts           # List all accounts
+vibeconde login <service>    # Login (claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai)
+vibeconde logout <service>   # Logout from a service
+
+# Providers / Z.AI
+vibeconde provider list
+vibeconde provider enable claude
+vibeconde provider disable codex
+vibeconde zai add YOUR_ZAI_KEY
+vibeconde zai list
 
 # Logs
-vibeconduit logs               # View recent logs
-vibeconduit logs -f            # Follow logs in real-time
+vibeconde logs               # View recent logs
+vibeconde logs -f            # Follow logs in real-time
+
+vibeconde version
 ```
 
 ## Available Models
@@ -487,7 +531,7 @@ vibeconduit logs -f            # Follow logs in real-time
 
 ### GitHub Copilot Models
 
-If you have a GitHub Copilot subscription, VibeConduit can route requests through GitHub's API, giving you access to many of the same models via a separate quota.
+If you have a GitHub Copilot subscription, VibeConde can route requests through GitHub's API, giving you access to many of the same models via a separate quota.
 
 **Key models:**
 - `claude-opus-4.6` - Claude Opus 4.6 (3x rate)
@@ -497,11 +541,9 @@ If you have a GitHub Copilot subscription, VibeConduit can route requests throug
 - `gemini-3.1-pro-preview` - Gemini 3.1 Pro (1x rate)
 
 > [!NOTE]
-> Copilot model names use **dot-notation** (`claude-opus-4.6`) while Claude Code subscription models use dash-notation (`claude-opus-4-7`). Both work through VibeConduit but route through different auth backends. Use `provider: "openai"` and `base_url` with `/v1` for Copilot models.
+> Copilot model names use **dot-notation** (`claude-opus-4.6`) while Claude Code subscription models use dash-notation (`claude-opus-4-7`). Both work through VibeConde but route through different auth backends. Use `provider: "openai"` and `base_url` with `/v1` for Copilot models.
 
 **Discovering new model names:** Run `copilot --help` and check the `--model` option for the current list of available models.
-
-### Gemini Models
 
 ### Claude Models via Antigravity
 
@@ -513,7 +555,7 @@ Antigravity provides access to Claude models with a generous usage quota (shared
 - `gemini-claude-sonnet-4-6` - Claude Sonnet 4.6 (no thinking)
 
 > [!TIP]
-> See the [Step 3 configuration example](#step-3-configure-factory-cli) above for the full Factory CLI config including these models.
+> See the [Step 4 configuration example](#step-4-configure-factory-cli) above for the full Factory CLI config including these models.
 
 **Gemini 3.1 / 3 Pro** (via Antigravity - requires Antigravity authentication):
 - `gemini-3.1-pro-preview` - Gemini 3.1 Pro (latest preview model)
@@ -530,9 +572,9 @@ Antigravity provides access to Claude models with a generous usage quota (shared
 > **Gemini 3.1 / 3 Pro Configuration Requirements**:
 > - **Authentication**: Gemini 3.1 / 3 Pro models require **Antigravity** authentication (not Gemini CLI auth)
 > - **Provider Setting**: Must use `"provider": "openai"` in Factory config (Antigravity uses OpenAI API format)
-> - **Available in**: VibeConduit v1.0.9+ with CLIProxyAPI 6.5.1+
-> 
-> Connect to Antigravity in VibeConduit CLI: `vibeconduit login antigravity` → Sign in with your Google account. After connecting, restart VibeConduit to activate Gemini 3.1 / 3 Pro access.
+> - Keep the backend current with `make download-binary` (or re-run the installer) so new models appear as upstream adds them
+>
+> Connect to Antigravity: `vibeconde login antigravity` → sign in with Google → `vibeconde stop && vibeconde start` to reload.
 
 ### Qwen Models
 - `qwen3-coder-plus` - Qwen3 Coder Plus (Most capable coding model)
@@ -546,7 +588,7 @@ Antigravity provides access to Claude models with a generous usage quota (shared
 - `glm-4-flash` - GLM-4-Flash (Fast and efficient)
 
 > [!NOTE]
-> Z.AI GLM models require an API key instead of OAuth authentication. Get your API key at [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) and add it in VibeConduit auth dir (`~/.cli-proxy-api/`) with a Z.AI key file (same format as VibeProxy).
+> Z.AI GLM models require an API key instead of OAuth authentication. Get your API key at [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) and add it in VibeConde auth dir (`~/.cli-proxy-api/`) with a Z.AI key file (same format as VibeProxy).
 
 ### OpenAI Models
 
@@ -578,10 +620,10 @@ Keep CLIProxyAPI current with `make download-binary` (or the GitHub update workf
 
 ```bash
 # Is the daemon running?
-vibeconduit status
+vibeconde status
 
 # Check logs for errors
-vibeconduit logs
+vibeconde logs
 
 # Test the proxy endpoint
 curl http://localhost:8317/
@@ -591,22 +633,23 @@ curl http://localhost:8317/
 
 | Problem | Solution |
 |---------|----------|
-| "Daemon not running" | Run `vibeconduitd &` or `systemctl --user start vibeconduit` |
-| "No accounts found" | Run `vibeconduit login <service>` |
-| Factory 404 errors | Ensure VibeConduit is running on port 8317 |
-| Authentication expired | Run `vibeconduit logout <service>` then `vibeconduit login <service>` |
+| "Daemon not running" | Run `vibeconde start` or `systemctl --user start vibeconde` |
+| "No accounts found" | Run `vibeconde login <service>` |
+| Factory 404 errors | Ensure VibeConde is running on port 8317 (`vibeconde status`) |
+| Authentication expired | Run `vibeconde logout <service>` then `vibeconde login <service>` |
+| Old `vibeconduit` paths/binaries | Reinstall; move `~/.config/vibeconduit` → `~/.config/vibeconde` if needed |
 
 ### Systemd Service
 
 ```bash
 # Check service status
-systemctl --user status vibeconduit
+systemctl --user status vibeconde
 
 # View service logs
-journalctl --user -u vibeconduit -f
+journalctl --user -u vibeconde -f
 
 # Restart service
-systemctl --user restart vibeconduit
+systemctl --user restart vibeconde
 ```
 
 ## System Tray (Optional)
@@ -622,7 +665,7 @@ sudo dnf install libayatana-appindicator-gtk3-devel  # Fedora
 make build-tray
 
 # Run it
-./bin/vibeconduit-tray
+./bin/vibeconde-tray
 
 # Install autostart
 make install-autostart
@@ -632,29 +675,32 @@ make install-autostart
 
 | File | Location |
 |------|----------|
-| Config | `~/.config/vibeconduit/config.yaml` |
+| Config | `~/.config/vibeconde/config.yaml` |
+| Factory config | `~/.factory/config.json` |
 | Auth tokens | `~/.cli-proxy-api/*.json` |
-| PID file | `$XDG_RUNTIME_DIR/vibeconduit/vibeconduit.pid` |
-| Socket | `$XDG_RUNTIME_DIR/vibeconduit/vibeconduit.sock` |
-| Binary data | `~/.local/share/vibeconduit/` |
+| Merged backend config | `~/.cli-proxy-api/merged-config.yaml` |
+| PID file | `$XDG_RUNTIME_DIR/vibeconde/vibeconde.pid` |
+| Socket | `$XDG_RUNTIME_DIR/vibeconde/vibeconde.sock` |
+| Logs | `~/.local/state/vibeconde/` |
+| Binary data | `~/.local/share/vibeconde/` |
 
 ## Security
 
 - All authentication tokens are stored locally in `~/.cli-proxy-api/`
 - Token files are secured with proper permissions (0600)
-- VibeConduit only binds to localhost (127.0.0.1)
+- VibeConde only binds to localhost (127.0.0.1)
 - All upstream traffic uses HTTPS
 - Tokens are auto-refreshed before expiration
 
 ---
 
-> **Warning**: By using VibeConduit, you acknowledge that this approach may violate the Terms of Service of AI model providers. You assume all risks. See the [macOS version disclaimer](https://github.com/automazeio/vibeproxy) for full details.
+> **Warning**: By using VibeConde, you acknowledge that this approach may violate the Terms of Service of AI model providers. You assume all risks. See the [macOS version disclaimer](https://github.com/automazeio/vibeproxy) for full details.
 
 ---
 
 ## Acknowledgments
 
-VibeConduit is inspired by [VibeProxy](https://github.com/automazeio/vibeproxy) for macOS, built on top of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI).
+VibeConde is inspired by [VibeProxy](https://github.com/automazeio/vibeproxy) for macOS, built on top of [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI).
 
 ## References
 

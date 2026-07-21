@@ -42,8 +42,8 @@ jobs:
           LDFLAGS="-X main.version=${VERSION} -X main.commit=${COMMIT} -s -w"
 
           mkdir -p dist
-          go build -ldflags="${LDFLAGS}" -o dist/vibeconduitd ./cmd/vibeconduitd
-          go build -ldflags="${LDFLAGS}" -o dist/vibeconduit ./cmd/vibeconduit
+          go build -ldflags="${LDFLAGS}" -o dist/vibeconded ./cmd/vibeconded
+          go build -ldflags="${LDFLAGS}" -o dist/vibeconde ./cmd/vibeconde
 
       - name: Download CLIProxyAPI
         env:
@@ -57,13 +57,13 @@ jobs:
       - name: Create archive
         run: |
           cd dist
-          tar czf ../vibeconduit-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz *
+          tar czf ../vibeconde-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz *
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vibeconduit-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: vibeconduit-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz
+          name: vibeconde-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: vibeconde-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz
 
   release:
     needs: build

@@ -9,7 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Config holds all vibeconduit configuration.
+// Config holds all vibeconde configuration.
 type Config struct {
 	Server    ServerConfig    `yaml:"server"`
 	Thinking  ThinkingConfig  `yaml:"thinking"`

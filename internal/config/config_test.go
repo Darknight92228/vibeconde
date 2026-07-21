@@ -77,7 +77,7 @@ func TestLoadAndSave(t *testing.T) {
 	}
 
 	// Verify file exists
-	configPath := filepath.Join(tmpDir, ".config", "vibeconduit", "config.yaml")
+	configPath := filepath.Join(tmpDir, ".config", "vibeconde", "config.yaml")
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		t.Fatalf("Config file not created at %s", configPath)
 	}

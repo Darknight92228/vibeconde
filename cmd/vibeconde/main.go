@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
-	"github.com/rvbiljouw/vibeconduit/internal/ipc"
+	"github.com/Darknight92228/vibeconde/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/ipc"
 	"github.com/spf13/cobra"
 )
 
@@ -19,9 +19,9 @@ var (
 
 func main() {
 	rootCmd := &cobra.Command{
-		Use:   "vibeconduit",
-		Short: "VibeConduit CLI - Control the VibeConduit daemon",
-		Long:  `VibeConduit is a proxy server for AI services like Claude, ChatGPT, Gemini, and more.`,
+		Use:   "vibeconde",
+		Short: "VibeConde CLI - Control the VibeConde daemon",
+		Long:  `VibeConde is a proxy server for AI services like Claude, ChatGPT, Gemini, and more.`,
 	}
 
 	rootCmd.AddCommand(
@@ -47,7 +47,7 @@ func startCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "start",
-		Short: "Start the VibeConduit daemon",
+		Short: "Start the VibeConde daemon",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if foreground {
 				return startForeground()
@@ -64,7 +64,7 @@ func startCmd() *cobra.Command {
 func stopCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "stop",
-		Short: "Stop the VibeConduit daemon",
+		Short: "Stop the VibeConde daemon",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := ipc.Connect()
 			if err != nil {
@@ -187,15 +187,15 @@ func accountsCmd() *cobra.Command {
 
 			if result.TotalAccounts == 0 {
 				fmt.Println("No authenticated accounts")
-				fmt.Println("\nUse 'vibeconduit login <service>' to add an account")
-				fmt.Println("Available services: claude, codex, copilot, gemini, kimi, qwen, antigravity, zai")
+				fmt.Println("\nUse 'vibeconde login <service>' to add an account")
+				fmt.Println("Available services: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai")
 				return nil
 			}
 
 			fmt.Printf("Authenticated Accounts (%d total)\n", result.TotalAccounts)
 			fmt.Println(strings.Repeat("-", 50))
 
-			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "kimi", "qwen", "antigravity", "zai"} {
+			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "zai"} {
 				sa, ok := result.Services[svc]
 				if !ok || len(sa.Accounts) == 0 {
 					continue
@@ -238,6 +238,7 @@ func loginCmd() *cobra.Command {
   kimi        - Kimi (OAuth)
   qwen        - Qwen (requires --email)
   antigravity - Antigravity (OAuth)
+  xai         - xAI / Grok CLI (OAuth device flow; aliases: grok, xcli)
   zai         - Z.AI GLM (requires --api-key)`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -246,10 +247,12 @@ func loginCmd() *cobra.Command {
 			validServices := map[string]bool{
 				"claude": true, "codex": true, "copilot": true,
 				"gemini": true, "kimi": true, "qwen": true,
-				"antigravity": true, "zai": true, "glm": true,
+				"antigravity": true, "xai": true, "grok": true,
+				"xcli": true, "x-cli": true, "grok-cli": true,
+				"zai": true, "glm": true,
 			}
 			if !validServices[service] {
-				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, kimi, qwen, antigravity, zai", service)
+				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai", service)
 			}
 
 			if service == "qwen" && email == "" {
@@ -304,7 +307,9 @@ If multiple accounts exist, specify the account email/ID.`,
 			validServices := map[string]bool{
 				"claude": true, "codex": true, "copilot": true,
 				"gemini": true, "kimi": true, "qwen": true,
-				"antigravity": true, "zai": true,
+				"antigravity": true, "xai": true, "grok": true,
+				"xcli": true, "x-cli": true, "grok-cli": true,
+				"zai": true,
 			}
 			if !validServices[service] {
 				return fmt.Errorf("unknown service: %s", service)
@@ -329,6 +334,9 @@ If multiple accounts exist, specify the account email/ID.`,
 				if service == "copilot" {
 					svcKey = "github-copilot"
 				}
+				if service == "grok" || service == "xcli" || service == "x-cli" || service == "grok-cli" {
+					svcKey = "xai"
+				}
 
 				sa, ok := accountsResult.Services[svcKey]
 				if !ok || len(sa.Accounts) == 0 {
@@ -349,7 +357,7 @@ If multiple accounts exist, specify the account email/ID.`,
 						}
 						fmt.Printf("  %d. %s\n", i+1, name)
 					}
-					return fmt.Errorf("please specify which account to logout: vibeconduit logout %s <account>", service)
+					return fmt.Errorf("please specify which account to logout: vibeconde logout %s <account>", service)
 				}
 			} else {
 				accountID = args[1]
@@ -376,7 +384,7 @@ func versionCmd() *cobra.Command {
 		Use:   "version",
 		Short: "Show version information",
 		Run: func(cmd *cobra.Command, args []string) {
-			fmt.Printf("vibeconduit version %s\n", version)
+			fmt.Printf("vibeconde version %s\n", version)
 		},
 	}
 }
@@ -415,7 +423,7 @@ func providerCmd() *cobra.Command {
 
 	enableCmd := &cobra.Command{
 		Use:   "enable <provider>",
-		Short: "Enable a provider (claude, codex, gemini, kimi, qwen, github-copilot, antigravity, zai, or custom id)",
+		Short: "Enable a provider (claude, codex, gemini, kimi, qwen, github-copilot, antigravity, xai, zai, or custom id)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return setProviderEnabled(args[0], true)
@@ -593,17 +601,17 @@ func startDaemon() error {
 
 	// Try to start via systemd first
 	if isSystemdAvailable() {
-		cmd := exec.Command("systemctl", "--user", "start", "vibeconduit")
+		cmd := exec.Command("systemctl", "--user", "start", "vibeconde")
 		if err := cmd.Run(); err == nil {
-			fmt.Println("Started vibeconduit via systemd")
+			fmt.Println("Started vibeconde via systemd")
 			return nil
 		}
 	}
 
 	// Fall back to direct start
-	daemonPath, err := exec.LookPath("vibeconduitd")
+	daemonPath, err := exec.LookPath("vibeconded")
 	if err != nil {
-		return fmt.Errorf("vibeconduitd not found in PATH")
+		return fmt.Errorf("vibeconded not found in PATH")
 	}
 
 	cmd := exec.Command(daemonPath)
@@ -634,9 +642,9 @@ func startDaemon() error {
 }
 
 func startForeground() error {
-	daemonPath, err := exec.LookPath("vibeconduitd")
+	daemonPath, err := exec.LookPath("vibeconded")
 	if err != nil {
-		return fmt.Errorf("vibeconduitd not found in PATH")
+		return fmt.Errorf("vibeconded not found in PATH")
 	}
 
 	cmd := exec.Command(daemonPath)

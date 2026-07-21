@@ -45,46 +45,46 @@ func RuntimeDir() string {
 	return filepath.Join("/run/user", strconv.Itoa(os.Getuid()))
 }
 
-// VibeConduit-specific paths
+// VibeConde-specific paths
 
-// ConfigDir returns the vibeconduit config directory.
+// ConfigDir returns the vibeconde config directory.
 func ConfigDir() string {
-	return filepath.Join(ConfigHome(), "vibeconduit")
+	return filepath.Join(ConfigHome(), "vibeconde")
 }
 
-// ConfigFile returns the path to the vibeconduit config file.
+// ConfigFile returns the path to the vibeconde config file.
 func ConfigFile() string {
 	return filepath.Join(ConfigDir(), "config.yaml")
 }
 
-// DataDir returns the vibeconduit data directory.
+// DataDir returns the vibeconde data directory.
 func DataDir() string {
-	return filepath.Join(DataHome(), "vibeconduit")
+	return filepath.Join(DataHome(), "vibeconde")
 }
 
-// StateDir returns the vibeconduit state directory (for logs).
+// StateDir returns the vibeconde state directory (for logs).
 func StateDir() string {
-	return filepath.Join(StateHome(), "vibeconduit")
+	return filepath.Join(StateHome(), "vibeconde")
 }
 
-// RuntimePath returns the vibeconduit runtime directory (for socket, PID).
+// RuntimePath returns the vibeconde runtime directory (for socket, PID).
 func RuntimePath() string {
-	return filepath.Join(RuntimeDir(), "vibeconduit")
+	return filepath.Join(RuntimeDir(), "vibeconde")
 }
 
 // SocketPath returns the path to the IPC socket.
 func SocketPath() string {
-	return filepath.Join(RuntimePath(), "vibeconduit.sock")
+	return filepath.Join(RuntimePath(), "vibeconde.sock")
 }
 
 // PIDFile returns the path to the daemon PID file.
 func PIDFile() string {
-	return filepath.Join(RuntimePath(), "vibeconduit.pid")
+	return filepath.Join(RuntimePath(), "vibeconde.pid")
 }
 
 // LogFile returns the path to the log file.
 func LogFile() string {
-	return filepath.Join(StateDir(), "vibeconduit.log")
+	return filepath.Join(StateDir(), "vibeconde.log")
 }
 
 // AuthDir returns the directory where CLI proxy API stores credentials.
@@ -103,13 +103,13 @@ func BinaryPath() string {
 	}
 
 	// Check system install location
-	systemPath := "/usr/local/share/vibeconduit/bin/cli-proxy-api-plus"
+	systemPath := "/usr/local/share/vibeconde/bin/cli-proxy-api-plus"
 	if _, err := os.Stat(systemPath); err == nil {
 		return systemPath
 	}
 
 	// Check /usr/share for package installs
-	pkgPath := "/usr/share/vibeconduit/bin/cli-proxy-api-plus"
+	pkgPath := "/usr/share/vibeconde/bin/cli-proxy-api-plus"
 	if _, err := os.Stat(pkgPath); err == nil {
 		return pkgPath
 	}
@@ -122,8 +122,8 @@ func BinaryPath() string {
 func BinarySearchPaths() []string {
 	return []string{
 		filepath.Join(DataDir(), "bin", "cli-proxy-api-plus"),
-		"/usr/local/share/vibeconduit/bin/cli-proxy-api-plus",
-		"/usr/share/vibeconduit/bin/cli-proxy-api-plus",
+		"/usr/local/share/vibeconde/bin/cli-proxy-api-plus",
+		"/usr/share/vibeconde/bin/cli-proxy-api-plus",
 	}
 }
 

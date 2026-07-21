@@ -18,6 +18,7 @@ func TestServiceType(t *testing.T) {
 			{ServiceKimi, "Kimi"},
 			{ServiceQwen, "Qwen"},
 			{ServiceAntigravity, "Antigravity"},
+			{ServiceXAI, "xAI / Grok"},
 			{ServiceZAI, "Z.AI GLM"},
 			{ServiceType("unknown"), "unknown"},
 		}
@@ -42,6 +43,7 @@ func TestServiceType(t *testing.T) {
 			{ServiceKimi, "-kimi-login"},
 			{ServiceQwen, "-qwen-login"},
 			{ServiceAntigravity, "-antigravity-login"},
+			{ServiceXAI, "-xai-login"},
 			{ServiceZAI, ""},
 			{ServiceType("unknown"), ""},
 		}
@@ -69,6 +71,11 @@ func TestParseServiceType(t *testing.T) {
 		{"kimi", ServiceKimi, true},
 		{"qwen", ServiceQwen, true},
 		{"antigravity", ServiceAntigravity, true},
+		{"xai", ServiceXAI, true},
+		{"grok", ServiceXAI, true},
+		{"xcli", ServiceXAI, true},
+		{"x-cli", ServiceXAI, true},
+		{"grok-cli", ServiceXAI, true},
 		{"zai", ServiceZAI, true},
 		{"glm", ServiceZAI, true},
 		{"unknown", "", false},
@@ -90,8 +97,8 @@ func TestParseServiceType(t *testing.T) {
 func TestAllServices(t *testing.T) {
 	services := AllServices()
 
-	if len(services) != 8 {
-		t.Errorf("AllServices() returned %d services, want 8", len(services))
+	if len(services) != 9 {
+		t.Errorf("AllServices() returned %d services, want 9", len(services))
 	}
 
 	expected := map[ServiceType]bool{
@@ -102,6 +109,7 @@ func TestAllServices(t *testing.T) {
 		ServiceKimi:        true,
 		ServiceQwen:        true,
 		ServiceAntigravity: true,
+		ServiceXAI:         true,
 		ServiceZAI:         true,
 	}
 

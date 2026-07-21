@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# VibeConduit Installer
+# VibeConde Installer
 # Usage: curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 #
 # Options (via environment variables):
@@ -75,10 +75,10 @@ download_release() {
     tmpdir=$(mktemp -d)
     trap "rm -rf $tmpdir" EXIT
     
-    local filename="vibeconduit-${os}-${arch}.tar.gz"
+    local filename="vibeconde-${os}-${arch}.tar.gz"
     local url="https://github.com/${REPO}/releases/download/${version}/${filename}"
     
-    info "Downloading VibeConduit ${version} for ${os}/${arch}..."
+    info "Downloading VibeConde ${version} for ${os}/${arch}..."
     
     if ! curl -fsSL "$url" -o "${tmpdir}/${filename}"; then
         error "Failed to download from ${url}"
@@ -93,16 +93,16 @@ download_release() {
     # Install binaries
     info "Installing to ${INSTALL_DIR}..."
     
-    if [[ -f "${tmpdir}/vibeconduitd" ]]; then
-        install -m 755 "${tmpdir}/vibeconduitd" "${INSTALL_DIR}/vibeconduitd"
+    if [[ -f "${tmpdir}/vibeconded" ]]; then
+        install -m 755 "${tmpdir}/vibeconded" "${INSTALL_DIR}/vibeconded"
     fi
     
-    if [[ -f "${tmpdir}/vibeconduit" ]]; then
-        install -m 755 "${tmpdir}/vibeconduit" "${INSTALL_DIR}/vibeconduit"
+    if [[ -f "${tmpdir}/vibeconde" ]]; then
+        install -m 755 "${tmpdir}/vibeconde" "${INSTALL_DIR}/vibeconde"
     fi
     
     # Install cli-proxy-api-plus to data directory
-    local data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/vibeconduit/bin"
+    local data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/vibeconde/bin"
     mkdir -p "$data_dir"
     
     if [[ -f "${tmpdir}/cli-proxy-api-plus" ]]; then
@@ -111,7 +111,7 @@ download_release() {
     fi
     
     if [[ -f "${tmpdir}/config.yaml" ]]; then
-        local config_dir="${XDG_DATA_HOME:-$HOME/.local/share}/vibeconduit"
+        local config_dir="${XDG_DATA_HOME:-$HOME/.local/share}/vibeconde"
         install -m 644 "${tmpdir}/config.yaml" "${config_dir}/config.yaml"
     fi
 }
@@ -127,14 +127,14 @@ install_systemd_service() {
     
     mkdir -p "$systemd_dir"
     
-    cat > "${systemd_dir}/vibeconduit.service" << EOF
+    cat > "${systemd_dir}/vibeconde.service" << EOF
 [Unit]
-Description=VibeConduit - AI Service Proxy
+Description=VibeConde - AI Service Proxy
 After=network.target
 
 [Service]
 Type=simple
-ExecStart=${INSTALL_DIR}/vibeconduitd
+ExecStart=${INSTALL_DIR}/vibeconded
 Restart=on-failure
 RestartSec=5
 
@@ -148,9 +148,9 @@ EOF
     systemctl --user daemon-reload 2>/dev/null || true
     
     echo ""
-    info "To enable and start VibeConduit:"
-    echo "    systemctl --user enable vibeconduit"
-    echo "    systemctl --user start vibeconduit"
+    info "To enable and start VibeConde:"
+    echo "    systemctl --user enable vibeconde"
+    echo "    systemctl --user start vibeconde"
 }
 
 # Check if install dir is in PATH
@@ -169,7 +169,7 @@ check_path() {
 # Main
 main() {
     echo ""
-    echo "  VibeConduit Installer"
+    echo "  VibeConde Installer"
     echo "  ====================="
     echo ""
     
@@ -193,7 +193,7 @@ main() {
     # Download and install
     download_release "$version" "$os" "$arch"
     
-    success "Installed vibeconduit and vibeconduitd to ${INSTALL_DIR}"
+    success "Installed vibeconde and vibeconded to ${INSTALL_DIR}"
     
     # Install systemd service if requested
     if [[ "$INSTALL_SYSTEMD" == "true" ]]; then
@@ -206,9 +206,9 @@ main() {
     success "Installation complete!"
     echo ""
     echo "Quick start:"
-    echo "    vibeconduit start     # Start the daemon"
-    echo "    vibeconduit status    # Check status"
-    echo "    vibeconduit login claude  # Authenticate with Claude"
+    echo "    vibeconde start     # Start the daemon"
+    echo "    vibeconde status    # Check status"
+    echo "    vibeconde login claude  # Authenticate with Claude"
     echo ""
     echo "Configure your AI tools to use: http://127.0.0.1:8317"
     echo ""

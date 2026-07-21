@@ -9,7 +9,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/config"
 )
 
 // Handler is the interface for handling IPC method calls.

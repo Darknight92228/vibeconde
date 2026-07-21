@@ -5,13 +5,14 @@ const ManagedZAIProviderName = "zai"
 
 // OAuthProviderKeys maps UI/service keys to oauth-excluded-models keys in CLIProxyAPI config.
 var OAuthProviderKeys = map[string]string{
-	"claude":          "claude",
-	"codex":           "codex",
-	"gemini":          "gemini-cli",
-	"kimi":            "kimi",
-	"github-copilot":  "github-copilot",
-	"antigravity":     "antigravity",
-	"qwen":            "qwen",
+	"claude":         "claude",
+	"codex":          "codex",
+	"gemini":         "gemini-cli",
+	"kimi":           "kimi",
+	"github-copilot": "github-copilot",
+	"antigravity":    "antigravity",
+	"qwen":           "qwen",
+	"xai":            "xai",
 }
 
 // ReservedCustomProviderKeys are provider IDs that cannot be declared as custom openai-compatibility entries

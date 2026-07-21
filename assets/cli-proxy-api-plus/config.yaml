@@ -1,4 +1,4 @@
-# CLIProxyAPI configuration for VibeConduit
+# CLIProxyAPI configuration for VibeConde
 # Server port (CLIProxyAPI runs on 8318, ThinkingProxy forwards from 8317)
 port: 8318
 

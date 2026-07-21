@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/config"
 )
 
 // Client is an IPC client that connects to the daemon.

@@ -1,4 +1,4 @@
-module github.com/rvbiljouw/vibeconduit
+module github.com/Darknight92228/vibeconde
 
 go 1.22
 

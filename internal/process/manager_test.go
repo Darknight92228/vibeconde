@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/config"
 )
 
 func TestNew(t *testing.T) {
@@ -135,7 +135,7 @@ func TestGetConfigPathWithExistingFile(t *testing.T) {
 	m := New(cfg)
 
 	// Create the user config file
-	userConfigDir := filepath.Join(tmpDir, "config", "vibeconduit")
+	userConfigDir := filepath.Join(tmpDir, "config", "vibeconde")
 	os.MkdirAll(userConfigDir, 0755)
 	userConfigPath := filepath.Join(userConfigDir, "proxy-config.yaml")
 	os.WriteFile(userConfigPath, []byte("# test config"), 0644)

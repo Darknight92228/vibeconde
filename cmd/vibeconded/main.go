@@ -6,8 +6,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
-	"github.com/rvbiljouw/vibeconduit/internal/daemon"
+	"github.com/Darknight92228/vibeconde/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/daemon"
 )
 
 var (
@@ -21,13 +21,13 @@ func main() {
 	_ = configPath
 
 	if *showVersion {
-		fmt.Printf("vibeconduitd version %s\n", version)
+		fmt.Printf("vibeconded version %s\n", version)
 		os.Exit(0)
 	}
 
 	// Set up logging
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
-	log.SetPrefix("[vibeconduitd] ")
+	log.SetPrefix("[vibeconded] ")
 
 	// Load configuration
 	cfg, err := config.Load()

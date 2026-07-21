@@ -1,8 +1,8 @@
 package daemon
 
 import (
-	"github.com/rvbiljouw/vibeconduit/internal/auth"
-	"github.com/rvbiljouw/vibeconduit/internal/ipc"
+	"github.com/Darknight92228/vibeconde/internal/auth"
+	"github.com/Darknight92228/vibeconde/internal/ipc"
 )
 
 // ProcessManager abstracts process lifecycle management.

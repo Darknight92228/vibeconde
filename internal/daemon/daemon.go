@@ -13,11 +13,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/auth"
-	"github.com/rvbiljouw/vibeconduit/internal/config"
-	"github.com/rvbiljouw/vibeconduit/internal/ipc"
-	"github.com/rvbiljouw/vibeconduit/internal/process"
-	"github.com/rvbiljouw/vibeconduit/internal/proxy"
+	"github.com/Darknight92228/vibeconde/internal/auth"
+	"github.com/Darknight92228/vibeconde/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/ipc"
+	"github.com/Darknight92228/vibeconde/internal/process"
+	"github.com/Darknight92228/vibeconde/internal/proxy"
 )
 
 // Version is set at build time.
@@ -149,7 +149,7 @@ func (d *Daemon) Run() error {
 	}
 	defer d.thinkingProxy.Stop()
 
-	log.Printf("VibeConduit daemon started (version %s)", Version)
+	log.Printf("VibeConde daemon started (version %s)", Version)
 	log.Printf("  ThinkingProxy: http://127.0.0.1:%d", d.cfg.Server.ProxyPort)
 	log.Printf("  Backend: http://127.0.0.1:%d", d.cfg.Server.BackendPort)
 
@@ -328,7 +328,7 @@ func (d *Daemon) handleLogin(params json.RawMessage) (*ipc.LoginResult, error) {
 	// Z.AI uses API key storage, not OAuth
 	if svcType == auth.ServiceZAI {
 		if p.APIKey == "" {
-			return nil, fmt.Errorf("api_key is required for Z.AI login (use: vibeconduit login zai --api-key <key>)")
+			return nil, fmt.Errorf("api_key is required for Z.AI login (use: vibeconde login zai --api-key <key>)")
 		}
 		path, err := auth.SaveZAIAPIKey(d.cfg.GetAuthDir(), p.APIKey)
 		if err != nil {

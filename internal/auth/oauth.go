@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/config"
 )
 
 // LoginOptions contains options for the login flow.
@@ -163,6 +163,20 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 				copyToClipboard(code)
 			}
 		}()
+
+	case ServiceXAI:
+		// xAI Grok CLI uses device authorization; surface user_code when printed
+		go func() {
+			time.Sleep(2 * time.Second)
+			outputMu.Lock()
+			output := outputBuf.String()
+			outputMu.Unlock()
+			code := extractXAIUserCode(output)
+			if code != "" {
+				log.Printf("[Auth] xAI user code: %s", code)
+				copyToClipboard(code)
+			}
+		}()
 	}
 
 	// Wait for process in background
@@ -196,6 +210,27 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 				Success:    true,
 				Message:    fmt.Sprintf("Browser opened for GitHub authentication.\n\nDevice code copied to clipboard: %s\n\nPaste it in your browser to complete authentication.", code),
 				DeviceCode: code,
+				InProgress: true,
+			}, nil
+		}
+	}
+
+	// xAI / Grok CLI device flow
+	if opts.Service == ServiceXAI {
+		code := extractXAIUserCode(output)
+		if code != "" {
+			copyToClipboard(code)
+			return &LoginResult{
+				Success:    true,
+				Message:    fmt.Sprintf("xAI / Grok authentication started.\n\nUser code copied to clipboard: %s\n\nComplete login in the browser (or at the verification URL printed above).", code),
+				DeviceCode: code,
+				InProgress: true,
+			}, nil
+		}
+		if strings.Contains(output, "Waiting for xAI") || strings.Contains(output, "xAI authentication") {
+			return &LoginResult{
+				Success:    true,
+				Message:    "xAI / Grok authentication started.\n\nComplete the device login in your browser.",
 				InProgress: true,
 			}, nil
 		}
@@ -279,6 +314,23 @@ func extractDeviceCode(output string) string {
 		}
 	}
 
+	return ""
+}
+
+// extractXAIUserCode extracts the xAI device-flow user_code from login output.
+func extractXAIUserCode(output string) string {
+	patterns := []string{
+		`(?i)user[_ ]?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
+		`(?i)enter (?:the )?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
+		`([A-Z0-9]{4}-[A-Z0-9]{4})`,
+	}
+	for _, pattern := range patterns {
+		re := regexp.MustCompile(pattern)
+		matches := re.FindStringSubmatch(output)
+		if len(matches) >= 2 {
+			return matches[1]
+		}
+	}
 	return ""
 }
 

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rvbiljouw/vibeconduit/internal/config"
-	"github.com/rvbiljouw/vibeconduit/internal/proxy"
+	"github.com/Darknight92228/vibeconde/internal/config"
+	"github.com/Darknight92228/vibeconde/internal/proxy"
 )
 
 // TestEndToEndProxyFlow tests the complete flow:
