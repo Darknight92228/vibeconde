@@ -48,6 +48,8 @@ jobs:
       - name: Download CLIProxyAPI
         env:
           TARGET_ARCH: ${{ matrix.goarch }}
+          PIN_VERSION: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./scripts/download-binary.sh
           cp assets/cli-proxy-api-plus/cli-proxy-api-plus dist/

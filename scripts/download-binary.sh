@@ -4,21 +4,26 @@
 # Mirrors vibeproxy's upstream (router-for-me/CLIProxyAPI) and installs it as
 # cli-proxy-api-plus for compatibility with existing VibeConde paths.
 #
+# Optional env:
+#   TARGET_ARCH / GOARCH  - amd64 or arm64 (default: host arch)
+#   CLIPROXY_VERSION      - pin version (e.g. 7.2.93); skips GitHub API "latest"
+#   GITHUB_TOKEN          - used for API auth when resolving "latest"
+#
 
-set -e
+set -euo pipefail
 
 REPO="router-for-me/CLIProxyAPI"
 TARGET_DIR="assets/cli-proxy-api-plus"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Detect architecture (allow override for cross-builds via TARGET_ARCH / GOARCH)
 ARCH="${TARGET_ARCH:-${GOARCH:-$(uname -m)}}"
 case "$ARCH" in
     x86_64|amd64)
-        GO_ARCH="amd64"
         ASSET_ARCH="amd64"
         ;;
     aarch64|arm64)
-        GO_ARCH="arm64"
         ASSET_ARCH="aarch64"
         ;;
     *)
@@ -29,40 +34,58 @@ esac
 
 echo "Detected architecture: $ARCH (asset: linux_$ASSET_ARCH)"
 
-# Get latest release version
-echo "Fetching latest release from $REPO..."
-LATEST_JSON=$(curl -s "https://api.github.com/repos/$REPO/releases/latest")
+curl_api() {
+    local url="$1"
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+        curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" "$url"
+    else
+        curl -fsSL -H "Accept: application/vnd.github+json" "$url"
+    fi
+}
 
-if [ -z "$LATEST_JSON" ]; then
-    echo "Error: Failed to fetch release info"
-    exit 1
+# Resolve version: CLIPROXY_VERSION > VERSION file (when PIN_VERSION=1) > GitHub latest
+VERSION_NUM="${CLIPROXY_VERSION:-}"
+VERSION_NUM="${VERSION_NUM#v}"
+
+if [ -z "$VERSION_NUM" ] && [ "${PIN_VERSION:-0}" = "1" ] && [ -f "$REPO_ROOT/$TARGET_DIR/VERSION" ]; then
+    VERSION_NUM="$(tr -d '[:space:]' < "$REPO_ROOT/$TARGET_DIR/VERSION")"
+    VERSION_NUM="${VERSION_NUM#v}"
+    echo "Using pinned VERSION file: $VERSION_NUM"
 fi
-
-VERSION=$(echo "$LATEST_JSON" | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
-VERSION_NUM=${VERSION#v}
 
 if [ -z "$VERSION_NUM" ]; then
-    echo "Error: Could not determine version"
+    echo "Fetching latest release from $REPO..."
+    LATEST_JSON="$(curl_api "https://api.github.com/repos/$REPO/releases/latest")" || {
+        echo "Error: Failed to fetch release info from GitHub API"
+        exit 1
+    }
+    VERSION="$(printf '%s' "$LATEST_JSON" | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4 || true)"
+    VERSION_NUM="${VERSION#v}"
+fi
+
+if [ -z "$VERSION_NUM" ]; then
+    echo "Error: Could not determine CLIProxyAPI version"
     exit 1
 fi
 
-echo "Latest version: $VERSION_NUM"
+VERSION="v${VERSION_NUM}"
+echo "Downloading CLIProxyAPI $VERSION_NUM"
 
 # Construct download URL (prefer plugin-enabled linux build)
 FILENAME="CLIProxyAPI_${VERSION_NUM}_linux_${ASSET_ARCH}.tar.gz"
-URL="https://github.com/$REPO/releases/download/$VERSION/$FILENAME"
+URL="https://github.com/$REPO/releases/download/${VERSION}/${FILENAME}"
 
 echo "Downloading: $URL"
 
 # Create target directory
-mkdir -p "$TARGET_DIR"
+mkdir -p "$REPO_ROOT/$TARGET_DIR"
 
 # Download to temp file
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
-if ! curl -L -f -o "$TEMP_DIR/$FILENAME" "$URL"; then
-    echo "Error: Download failed"
+if ! curl -fsSL -L -o "$TEMP_DIR/$FILENAME" "$URL"; then
+    echo "Error: Download failed for $URL"
     exit 1
 fi
 
@@ -73,7 +96,7 @@ tar -xzf "$TEMP_DIR/$FILENAME" -C "$TEMP_DIR"
 BINARY=$(find "$TEMP_DIR" -type f \( -name "cli-proxy-api" -o -name "CLIProxyAPI" -o -name "cli-proxy-api-plus" -o -name "CLIProxyAPIPlus" \) | head -1)
 
 if [ -z "$BINARY" ]; then
-    BINARY=$(find "$TEMP_DIR" -type f ! -name "*.md" ! -name "*.txt" ! -name "*.yaml" ! -name "*.yml" ! -name "LICENSE" -executable | head -1)
+    BINARY=$(find "$TEMP_DIR" -type f ! -name "*.md" ! -name "*.txt" ! -name "*.yaml" ! -name "*.yml" ! -name "LICENSE" -perm -u+x | head -1)
 fi
 
 if [ -z "$BINARY" ] || [ ! -f "$BINARY" ]; then
@@ -84,7 +107,7 @@ if [ -z "$BINARY" ] || [ ! -f "$BINARY" ]; then
 fi
 
 # Copy to target using the historical VibeConde binary name
-TARGET_FILE="$TARGET_DIR/cli-proxy-api-plus"
+TARGET_FILE="$REPO_ROOT/$TARGET_DIR/cli-proxy-api-plus"
 cp "$BINARY" "$TARGET_FILE"
 chmod +x "$TARGET_FILE"
 
@@ -100,5 +123,5 @@ echo ""
 
 # Keep our curated config.yaml — do not overwrite with upstream defaults
 # Create a version file for reference
-echo "$VERSION_NUM" > "$TARGET_DIR/VERSION"
-echo "  Version file: $TARGET_DIR/VERSION"
+echo "$VERSION_NUM" > "$REPO_ROOT/$TARGET_DIR/VERSION"
+echo "  Version file: $REPO_ROOT/$TARGET_DIR/VERSION"
