@@ -219,272 +219,78 @@ Edit your Factory configuration file at `~/.factory/config.json`:
       "provider": "openai"
     },
     {
-      "model_display_name": "CC: Opus 4.7 (High)",
-      "model": "claude-opus-4-7-thinking-32000",
+      "model_display_name": "CC: Opus 5",
+      "model": "claude-opus-5",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.7 (Medium)",
-      "model": "claude-opus-4-7-thinking-10000",
+      "model_display_name": "CC: Sonnet 5 (sub-agent)",
+      "model": "claude-sonnet-5",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.7 (Low)",
-      "model": "claude-opus-4-7-thinking-4000",
+      "model_display_name": "CC: Fable 5.1",
+      "model": "claude-fable-5-1",
       "base_url": "http://localhost:8317",
       "api_key": "dummy-not-used",
       "provider": "anthropic"
     },
     {
-      "model_display_name": "CC: Opus 4.7",
-      "model": "claude-opus-4-7",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },    
-    {
-      "model_display_name": "CC: Sonnet 4.6",
-      "model": "claude-sonnet-4-6",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },
-    {
-      "model_display_name": "CC: Sonnet 4.6 (Low)",
-      "model": "claude-sonnet-4-6-thinking-4000",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },
-    {
-      "model_display_name": "CC: Sonnet 4.6 (Medium)",
-      "model": "claude-sonnet-4-6-thinking-10000",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },
-    {
-      "model_display_name": "CC: Sonnet 4.6 (High)",
-      "model": "claude-sonnet-4-6-thinking-32000",
-      "base_url": "http://localhost:8317",
-      "api_key": "dummy-not-used",
-      "provider": "anthropic"
-    },
-
-    {
-      "model_display_name": "AG: Opus 4.6 Thinking",
-      "model": "gemini-claude-opus-4-6-thinking",
+      "model_display_name": "Codex: GPT-6 Sol",
+      "model": "gpt-6-sol",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "AG: Sonnet 4.6 Thinking",
-      "model": "gemini-claude-sonnet-4-6-thinking",
+      "model_display_name": "Codex: GPT-5.6 Sol",
+      "model": "gpt-5.6-sol",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "AG: Sonnet 4.6",
-      "model": "gemini-claude-sonnet-4-6",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-
-    {
-      "model_display_name": "GH: Opus 4.6 (via Copilot)",
-      "model": "claude-opus-4.6",
+      "model_display_name": "Codex: GPT-5.6 Luna (sub-agent)",
+      "model": "gpt-5.6-luna",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GH: Sonnet 4.6 (via Copilot)",
-      "model": "claude-sonnet-4.6",
+      "model_display_name": "xAI: Grok 4.6",
+      "model": "grok-4.6",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GH: Haiku 4.5 (via Copilot)",
-      "model": "claude-haiku-4.5",
+      "model_display_name": "xAI: Grok 4.7 Build Fast (sub-agent)",
+      "model": "grok-4.7-build-fast",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GH: GPT-5.3-Codex (via Copilot)",
-      "model": "gpt-5.3-codex",
+      "model_display_name": "AG: Gemini 3.8 Flash (sub-agent)",
+      "model": "gemini-3.8-flash-high",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GH: Gemini 3.1 Pro (via Copilot)",
-      "model": "gemini-3.1-pro-preview",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-
-    {
-      "model_display_name": "GPT-5.3 Codex",
-      "model": "gpt-5.3-codex",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.3 Codex (High)",
-      "model": "gpt-5.3-codex(high)",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.3 Codex Spark",
-      "model": "gpt-5.3-codex-spark",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.5",
-      "model": "gpt-5.5",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.5 (Low)",
-      "model": "gpt-5.5(low)",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.5 (High)",
-      "model": "gpt-5.5(high)",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.4",
-      "model": "gpt-5.4",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.4 (High)",
-      "model": "gpt-5.4(high)",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.4 Mini",
-      "model": "gpt-5.4-mini",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GPT-5.4 Mini (High)",
-      "model": "gpt-5.4-mini(high)",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Gemini 3.1 Pro",
-      "model": "gemini-3.1-pro-preview",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Gemini 3.1 Flash Image",
-      "model": "gemini-3.1-flash-image-preview",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Gemini 2.5 Pro",
-      "model": "gemini-2.5-pro",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Gemini 2.5 Flash",
-      "model": "gemini-2.5-flash",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Gemini 2.5 Flash Lite",
-      "model": "gemini-2.5-flash-lite",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-
-    {
-      "model_display_name": "Qwen3 Coder Plus",
-      "model": "qwen3-coder-plus",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "Qwen3 Coder Flash",
-      "model": "qwen3-coder-flash",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-
-    {
-      "model_display_name": "GLM-5",
+      "model_display_name": "Z.AI: GLM-5",
       "model": "glm-5",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
     },
     {
-      "model_display_name": "GLM-4.7",
-      "model": "glm-4.7",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GLM-4-Plus",
-      "model": "glm-4-plus",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GLM-4-Air",
-      "model": "glm-4-air",
-      "base_url": "http://localhost:8317/v1",
-      "api_key": "dummy-not-used",
-      "provider": "openai"
-    },
-    {
-      "model_display_name": "GLM-4-Flash",
-      "model": "glm-4-flash",
+      "model_display_name": "DeepSeek: V4.1 Flash (custom)",
+      "model": "deepseek-flash",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
@@ -538,136 +344,65 @@ vibeconde version
 
 ## Available Models
 
-IDs below are in bundled CLIProxyAPI **7.3.17** (`internal/registry/models/models.json`). A name can exist in the world and still 404 here until that catalog (or a custom openai-compat provider) lists it. After `make download-binary`, new upstream models appear without a VibeConde code change.
+**Policy: current generation + one generation back.** Older IDs still exist in CLIProxyAPI's catalog; they are not recommended. They cost more for less depth. Cheap small/fast models are for **sub-agents** (many parallel instances), not main agents.
 
-### Will Opus 5.5 / GPT-6 / Grok 4.7 / DeepSeek 4.1 work?
+IDs below are in bundled CLIProxyAPI **7.3.17**. A public name can still 404 here until that catalog (or a custom openai-compat provider) lists it.
 
-| Model | Official ID | Through VibeConde v0.1.5? | Login |
-|-------|-------------|---------------------------|-------|
-| Claude Opus 5.5 | `claude-opus-5-5` | **Yes** (Claude catalog) | `vibeconde login claude` |
-| Claude Opus 5 / Sonnet 5 / Fable 5.1 | `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-1` | **Yes** | `login claude` |
-| GPT-6 Astra | `gpt-6-astra` | **Yes** on Codex Plus/Pro/Team (not Codex Free in this catalog) | `vibeconde login codex` |
-| GPT-6 Sol / Luna | `gpt-6-sol`, `gpt-6-luna` | **Yes** (Luna also on Codex Free) | `login codex` |
-| GPT-5.6 Sol / Terra / Luna | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` | **Yes** | `login codex` |
-| Grok 4.7 | `grok-4.7`, `grok-4.7-build-fast` | **Yes** | `vibeconde login xai` |
-| DeepSeek V4.1 Flash | `deepseek-flash` | **Not OAuth.** Add a custom openai-compat provider + DeepSeek API key (`vibeconde provider key-add`). | API key |
-| Claude Sonnet 5.5 / Haiku 5.5 | (announced, not in 7.3.17 catalog) | **Not yet** in this binary | wait for CLIProxyAPI bump |
+### Generation floor (v0.1.5)
 
-Use exact catalog IDs. `gpt-6-luna-high` is a *LiteLLM/proxy display name*, not a Codex model id — send `gpt-6-luna` plus effort `gpt-6-luna(high)` if you need a reasoning tier.
+| Family | Current (main agent) | One gen back | Sub-agent (cheap/fast) | Do not use |
+|--------|----------------------|--------------|------------------------|------------|
+| Claude | `claude-opus-5-5` | `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-1` | `claude-sonnet-5` | Opus 4.8 / 4.7 / 4.6, Sonnet 4.6, Haiku 4.5 and older |
+| GPT / Codex | `gpt-6-astra`, `gpt-6-sol` | `gpt-5.6-sol`, `gpt-5.6-terra` | `gpt-6-luna`, `gpt-5.6-luna` | GPT-5.5, 5.4, 5.3-codex and older |
+| Grok | `grok-4.7` | `grok-4.6` | `grok-4.7-build-fast`, `grok-build-0.1` | Grok 4.5 / 4.3 and older |
+| DeepSeek | `deepseek-flash` (V4.1 Flash, custom provider) | — | same Flash id, many instances | old `deepseek-v4-pro` as if it were still Pro |
+| Gemini (Antigravity) | `gemini-3.8-flash-high` / `gemini-3.7-flash-high` | `gemini-3.6-flash-high` | flash-lite / flash-image | Gemini 2.x |
+| Z.AI | `glm-5` | `glm-4.7` | `glm-4-flash` | GLM-4-Plus / Air as main agents |
 
-### Claude Models (Claude Code OAuth)
+| Model | Through VibeConde v0.1.5? | Login |
+|-------|---------------------------|-------|
+| `claude-opus-5-5` | **Yes** | `vibeconde login claude` |
+| `gpt-6-astra` | **Yes** (Codex Plus/Pro/Team, not Free) | `vibeconde login codex` |
+| `gpt-6-sol` / `gpt-6-luna` | **Yes** | `login codex` |
+| `grok-4.7` / `grok-4.6` | **Yes** | `vibeconde login xai` |
+| `deepseek-flash` | **Custom provider only** | `vibeconde provider key-add` |
+| Sonnet 5.5 / Haiku 5.5 | **Not in 7.3.17** | wait for CLIProxyAPI bump |
 
-**Claude 5.x (in 7.3.17):**
-- `claude-opus-5-5` — Opus 5.5 (API id, Sep 2026). Adaptive thinking is always on upstream; `-thinking-N` still strips to `claude-opus-5-5` and sets `thinking.type=adaptive`.
-- `claude-opus-5` — Opus 5
-- `claude-sonnet-5` — Sonnet 5
-- `claude-fable-5-1` / `claude-fable-5` — Fable 5.x
+Use exact catalog IDs. `gpt-6-luna-high` is a LiteLLM display name — send `gpt-6-luna` or `gpt-6-luna(high)`.
 
-**Claude 4.x still in catalog:**
-- `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`
-- `claude-sonnet-4-6`
-- `claude-haiku-4-5-20251001` and older dated snapshots
+### Claude (Claude Code OAuth)
 
-**Extended thinking suffixes** (`*-thinking-NUMBER`):
-- Opus 4.6+ / Opus 5 / Fable 5 → `{"thinking": {"type": "adaptive"}}` (no `budget_tokens`)
-- Older Claude → `{"thinking": {"type": "enabled", "budget_tokens": N}}`
-- Presets: `-thinking-4000`, `-thinking-10000`, `-thinking-32000`
+- **Main:** `claude-opus-5-5` (adaptive thinking always on; `-thinking-N` strips to this id and sets `thinking.type=adaptive`)
+- **One back:** `claude-opus-5`, `claude-fable-5-1`
+- **Sub-agent:** `claude-sonnet-5`
 
-### GitHub Copilot Models
+### Codex / GPT
 
-If you have a GitHub Copilot subscription, VibeConde can route requests through GitHub's API, giving you access to many of the same models via a separate quota.
+- **Main:** `gpt-6-astra` (Plus/Pro/Team), `gpt-6-sol`
+- **One back:** `gpt-5.6-sol`, `gpt-5.6-terra`
+- **Sub-agent:** `gpt-6-luna`, `gpt-5.6-luna` (many parallel instances)
+- Effort: `gpt-6-astra(high)`, `gpt-6-luna(medium)`. Astra has no `none`; starts at low.
 
-**Key models:**
-- `claude-opus-4.6` - Claude Opus 4.6 (3x rate)
-- `claude-sonnet-4.6` - Claude Sonnet 4.6 (1x rate, default in Copilot)
-- `claude-haiku-4.5` - Claude Haiku 4.5 (0.33x rate, fast)
-- `gpt-5.3-codex` - GPT-5.3 Codex (1x rate)
-- `gemini-3.1-pro-preview` - Gemini 3.1 Pro (1x rate)
+### Grok (`vibeconde login xai`)
 
-> [!NOTE]
-> Copilot model names use **dot-notation** (`claude-opus-4.6`) while Claude Code subscription models use dash-notation (`claude-opus-4-7`). Both work through VibeConde but route through different auth backends. Use `provider: "openai"` and `base_url` with `/v1` for Copilot models.
+- **Main:** `grok-4.7` and `grok-4.6`
+- **Sub-agent:** `grok-4.7-build-fast` (or the next cheap Build successor). Run many instances of the cheap/fast id, not a second main-agent Grok.
 
-**Discovering new model names:** Run `copilot --help` and check the `--model` option for the current list of available models.
+### Antigravity Gemini
 
-### Claude Models via Antigravity
+`vibeconde login antigravity`. Use current Gemini 3.x flash-high ids as sub-agents. Claude-via-Antigravity 4.6 ids are below the Claude floor — skip them.
 
-Antigravity provides access to Claude models with a generous usage quota (shared with Sonnet and GPT-OSS). These models are accessed via the OpenAI-compatible API format and require **Antigravity** authentication.
+Factory: `"provider": "openai"`, `base_url` `http://localhost:8317/v1`.
 
-**Available Models:**
-- `gemini-claude-opus-4-6-thinking` - Claude Opus 4.6 with extended thinking (backend-controlled budget)
-- `gemini-claude-sonnet-4-6-thinking` - Claude Sonnet 4.6 with extended thinking (backend-controlled budget)
-- `gemini-claude-sonnet-4-6` - Claude Sonnet 4.6 (no thinking)
+### DeepSeek (not OAuth)
 
-> [!TIP]
-> See the [Step 4 configuration example](#step-4-configure-factory-cli) above for the full Factory CLI config including these models.
+Official V4.1 Flash id: `deepseek-flash`. Point an openai-compat provider at `https://api.deepseek.com`, then `vibeconde provider key-add deepseek YOUR_KEY`.
 
-**Gemini 3.1 / 3 Pro** (via Antigravity - requires Antigravity authentication):
-- `gemini-3.1-pro-preview` - Gemini 3.1 Pro (latest preview model)
-- `gemini-3.1-flash-image-preview` - Gemini 3.1 Flash Image
-- `gemini-3-pro-preview` - Gemini 3 Pro
-- `gemini-3-pro-image-preview` - Gemini 3 Pro with enhanced vision capabilities
+### Z.AI GLM
 
-**Gemini 2.x** (via Gemini CLI - requires Gemini authentication):
-- `gemini-2.5-pro` - Gemini 2.5 Pro (Most capable production model)
-- `gemini-2.5-flash` - Gemini 2.5 Flash (Fast and efficient)
-- `gemini-2.5-flash-lite` - Gemini 2.5 Flash Lite (Lightweight and fastest)
+API key at [z.ai](https://z.ai/manage-apikey/apikey-list). Main: `glm-5`. One back: `glm-4.7`. Sub-agent: `glm-4-flash`.
 
-> [!IMPORTANT]
-> **Gemini 3.1 / 3 Pro Configuration Requirements**:
-> - **Authentication**: Gemini 3.1 / 3 Pro models require **Antigravity** authentication (not Gemini CLI auth)
-> - **Provider Setting**: Must use `"provider": "openai"` in Factory config (Antigravity uses OpenAI API format)
-> - Keep the backend current with `make download-binary` (or re-run the installer) so new models appear as upstream adds them
->
-> Connect to Antigravity: `vibeconde login antigravity` → sign in with Google → `vibeconde stop && vibeconde start` to reload.
-
-### Qwen Models
-- `qwen3-coder-plus` - Qwen3 Coder Plus (Most capable coding model)
-- `qwen3-coder-flash` - Qwen3 Coder Flash (Fast coding assistant)
-
-### Z.AI GLM Models
-- `glm-5` - GLM-5 (latest GLM model; Pro availability may depend on your Z.AI plan)
-- `glm-4.7` - GLM-4.7 (stable GLM coding model)
-- `glm-4-plus` - GLM-4-Plus (Enhanced GLM model)
-- `glm-4-air` - GLM-4-Air (Balanced performance)
-- `glm-4-flash` - GLM-4-Flash (Fast and efficient)
-
-> [!NOTE]
-> Z.AI GLM models require an API key instead of OAuth authentication. Get your API key at [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) and add it in VibeConde auth dir (`~/.cli-proxy-api/`) with a Z.AI key file (same format as VibeProxy).
-
-### OpenAI / Codex models
-
-**GPT-6** (Codex OAuth; IDs from CLIProxyAPI 7.3.17):
-- `gpt-6-astra` — GPT-6 Astra (flagship; Plus/Pro/Team catalog, not Codex Free in this build)
-- `gpt-6-sol` — GPT-6 Sol
-- `gpt-6-luna` — GPT-6 Luna
-
-**GPT-5.6 family:**
-- `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`
-
-**GPT-5.5 / 5.4 / Codex:**
-- `gpt-5.5` — GPT-5.5
-- `gpt-5.4` / `gpt-5.4-mini`
-- `gpt-5.3-codex` / `gpt-5.3-codex-spark`
-
-**Reasoning effort** (parentheses, OpenAI-compat path):
-- `gpt-6-astra(high)`, `gpt-6-luna(medium)`, `gpt-5.6-sol(xhigh)`
-- `gpt-5.5(none|low|medium|high|xhigh)` — same pattern as older GPT-5.x
-
-Astra effort starts at **low** (no `none`) on the API. Sol/Luna accept `none` through `max`.
-
-### xAI / Grok models
-
-Requires `vibeconde login xai`. Catalog includes:
-- `grok-4.7` — Grok 4.7
-- `grok-4.7-build-fast` — faster Grok 4.7 tier
-- `grok-4.6`, `grok-4.5`, `grok-4.3`
-- `grok-build-0.1`, `grok-composer-2.5-fast`
-
-### DeepSeek (custom provider, not bundled OAuth)
-
-DeepSeek is **not** an OAuth login in CLIProxyAPI 7.3.17. Official V4.1 Flash id is `deepseek-flash` (DeepSeek API). Wire it as an openai-compat provider pointing at `https://api.deepseek.com` (or your gateway), then `vibeconde provider key-add deepseek YOUR_KEY`. Compatibility aliases `deepseek-v4-flash` / `deepseek-v4-pro` may still be accepted *by DeepSeek*, not by VibeConde OAuth.
-
-v0.1.5 ships CLIProxyAPI **7.3.17**. Keep it current with `make download-binary` (or the GitHub update workflow) so new models appear as soon as upstream supports them. After a bump, run `make test-regression` to confirm the Linux control plane still matches this fork.
+v0.1.5 ships CLIProxyAPI **7.3.17**. After `make download-binary`, run `make test-regression`. When a new generation ships, drop the old floor (e.g. when Opus 5.6 exists, drop Opus 5).
 
 ## Troubleshooting
 

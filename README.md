@@ -23,9 +23,10 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ## Features
 
 - Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
-- Anthropic models (Opus 5.5 / 5, Fable 5.1, Opus 4.8/4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI **7.3.17** (`make download-binary` to refresh; same upstream as VibeProxy 1.8.311)
-- Codex GPT-6 Astra / Sol / Luna and GPT-5.6 Sol / Terra / Luna; xAI Grok 4.7 when logged into those providers
-- Extended thinking support for Claude models via model name suffixes (adaptive for Opus 4.6+ / Opus 5 / Fable 5)
+- Anthropic: Opus 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back) via CLIProxyAPI **7.3.17**. Older than Opus 5 is not recommended.
+- Codex: GPT-6 Astra / Sol / Luna (current) and GPT-5.6 Sol / Terra / Luna (one gen back). Older than GPT-5.6 is not recommended.
+- xAI: Grok 4.7 (main) and Grok 4.6 (one gen back); `grok-4.7-build-fast` as a cheap sub-agent.
+- Extended thinking suffixes: Opus 5 / Fable 5 → adaptive `thinking.type`
 - Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
 - Background daemon with systemd user-service integration
@@ -281,19 +282,16 @@ bundled `config.yaml`, optional `~/.config/vibeconde/proxy-config.yaml`, Z.AI / 
 Use model name suffixes to enable extended thinking for Claude models:
 
 ```
-claude-sonnet-4-6-thinking-5000
-claude-opus-4-7-thinking-10000
 claude-opus-5-5-thinking-10000
+claude-opus-5-thinking-10000
 ```
 
 This will:
 1. Strip the `-thinking-NUMBER` suffix
-2. Add thinking parameters:
-   - Opus 4.6+ / Opus 5 / Fable 5 → `{"thinking": {"type": "adaptive"}}`
-   - Older Claude models → `{"thinking": {"type": "enabled", "budget_tokens": N}}`
+2. Add `{"thinking": {"type": "adaptive"}}` for Opus 5 / Fable 5 (no `budget_tokens`)
 3. Add the `anthropic-beta: interleaved-thinking-2025-05-14` header
 
-Antigravity Claude models (`gemini-claude-*-thinking`) pass through with the beta header; numeric suffixes keep the `-thinking` suffix for the backend.
+Recommended Factory ids: current + one generation back only (see FACTORY_SETUP.md). Cheap/fast ids (`gpt-6-luna`, `grok-4.7-build-fast`) are for sub-agents, not main agents.
 
 ## Architecture
 
