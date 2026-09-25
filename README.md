@@ -293,6 +293,8 @@ This will:
 
 Recommended Factory ids: current + one generation back only (see FACTORY_SETUP.md). Cheap/fast ids (`gpt-6-luna`, `grok-4.7-build-fast`) are for sub-agents, not main agents.
 
+GPT-6 Luna effort is a suffix on the same id, not extra models: `gpt-6-luna(low|medium|high|xhigh|max)` (no `none` in CLIProxyAPI 7.3.17). VibeConde forwards the suffix; Codex may still reject a tier for your plan.
+
 ## Architecture
 
 ```

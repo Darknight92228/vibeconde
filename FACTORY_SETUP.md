@@ -205,8 +205,8 @@ Edit your Factory configuration file at `~/.factory/config.json`:
       "provider": "openai"
     },
     {
-      "model_display_name": "Codex: GPT-6 Luna",
-      "model": "gpt-6-luna",
+      "model_display_name": "Codex: GPT-6 Luna (high)",
+      "model": "gpt-6-luna(high)",
       "base_url": "http://localhost:8317/v1",
       "api_key": "dummy-not-used",
       "provider": "openai"
@@ -381,7 +381,23 @@ Use exact catalog IDs. `gpt-6-luna-high` is a LiteLLM display name — send `gpt
 - **Main:** `gpt-6-astra` (Plus/Pro/Team), `gpt-6-sol`
 - **One back:** `gpt-5.6-sol`, `gpt-5.6-terra`
 - **Sub-agent:** `gpt-6-luna`, `gpt-5.6-luna` (many parallel instances)
-- Effort: `gpt-6-astra(high)`, `gpt-6-luna(medium)`. Astra has no `none`; starts at low.
+
+#### GPT-6 Luna effort (not separate models)
+
+Luna is **one** catalog id: `gpt-6-luna`. Low / medium / high / xhigh / max are **effort levels** on that id, forwarded by CLIProxyAPI 7.3.17 (`thinking.levels`). They are not five different models.
+
+| Factory `model` | Meaning |
+|-----------------|--------|
+| `gpt-6-luna` | Default effort (Codex/account default) |
+| `gpt-6-luna(low)` | Low |
+| `gpt-6-luna(medium)` | Medium |
+| `gpt-6-luna(high)` | High |
+| `gpt-6-luna(xhigh)` | Extra high |
+| `gpt-6-luna(max)` | Max |
+
+`none` is **not** in the 7.3.17 Luna/Astra/Sol catalog. Same suffix works on `gpt-6-sol`, `gpt-6-astra`, and `gpt-5.6-luna`.
+
+**Will every level work?** VibeConde will send it. Whether Codex **accepts** it depends on the logged-in ChatGPT/Codex plan (Free vs Plus/Pro/Team) and OpenAI. If a tier 400s, that account cannot use it — try the next lower suffix. `gpt-6-astra` is not on Codex Free in this catalog.
 
 ### Grok (`vibeconde login xai`)
 
