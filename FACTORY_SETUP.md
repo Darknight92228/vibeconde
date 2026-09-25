@@ -184,6 +184,41 @@ Edit your Factory configuration file at `~/.factory/config.json`:
 {
   "custom_models": [
     {
+      "model_display_name": "CC: Opus 5.5",
+      "model": "claude-opus-5-5",
+      "base_url": "http://localhost:8317",
+      "api_key": "dummy-not-used",
+      "provider": "anthropic"
+    },
+    {
+      "model_display_name": "CC: Opus 5.5 (thinking)",
+      "model": "claude-opus-5-5-thinking-10000",
+      "base_url": "http://localhost:8317",
+      "api_key": "dummy-not-used",
+      "provider": "anthropic"
+    },
+    {
+      "model_display_name": "Codex: GPT-6 Astra",
+      "model": "gpt-6-astra",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "Codex: GPT-6 Luna",
+      "model": "gpt-6-luna",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
+      "model_display_name": "xAI: Grok 4.7",
+      "model": "grok-4.7",
+      "base_url": "http://localhost:8317/v1",
+      "api_key": "dummy-not-used",
+      "provider": "openai"
+    },
+    {
       "model_display_name": "CC: Opus 4.7 (High)",
       "model": "claude-opus-4-7-thinking-32000",
       "base_url": "http://localhost:8317",
@@ -503,15 +538,40 @@ vibeconde version
 
 ## Available Models
 
-### Claude Models
-- `claude-opus-4-7` - Claude Opus 4.7 (Most powerful, latest)
-- `claude-sonnet-4-6` - Claude 4.6 Sonnet
-- **Extended Thinking Variants** (Claude 3.7+, Opus 4/4.7, Sonnet 4/4.6):
-  - `*-thinking-NUMBER` - Custom thinking token budget (e.g., `-thinking-5000`)
-  - Recommended presets:
-    - `*-thinking-4000` - "Think" mode (~4K tokens)
-    - `*-thinking-10000` - "Think harder" mode (~10K tokens)
-    - `*-thinking-32000` - "Ultra think" mode (~32K tokens)
+IDs below are in bundled CLIProxyAPI **7.3.17** (`internal/registry/models/models.json`). A name can exist in the world and still 404 here until that catalog (or a custom openai-compat provider) lists it. After `make download-binary`, new upstream models appear without a VibeConde code change.
+
+### Will Opus 5.5 / GPT-6 / Grok 4.7 / DeepSeek 4.1 work?
+
+| Model | Official ID | Through VibeConde v0.1.5? | Login |
+|-------|-------------|---------------------------|-------|
+| Claude Opus 5.5 | `claude-opus-5-5` | **Yes** (Claude catalog) | `vibeconde login claude` |
+| Claude Opus 5 / Sonnet 5 / Fable 5.1 | `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5-1` | **Yes** | `login claude` |
+| GPT-6 Astra | `gpt-6-astra` | **Yes** on Codex Plus/Pro/Team (not Codex Free in this catalog) | `vibeconde login codex` |
+| GPT-6 Sol / Luna | `gpt-6-sol`, `gpt-6-luna` | **Yes** (Luna also on Codex Free) | `login codex` |
+| GPT-5.6 Sol / Terra / Luna | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` | **Yes** | `login codex` |
+| Grok 4.7 | `grok-4.7`, `grok-4.7-build-fast` | **Yes** | `vibeconde login xai` |
+| DeepSeek V4.1 Flash | `deepseek-flash` | **Not OAuth.** Add a custom openai-compat provider + DeepSeek API key (`vibeconde provider key-add`). | API key |
+| Claude Sonnet 5.5 / Haiku 5.5 | (announced, not in 7.3.17 catalog) | **Not yet** in this binary | wait for CLIProxyAPI bump |
+
+Use exact catalog IDs. `gpt-6-luna-high` is a *LiteLLM/proxy display name*, not a Codex model id — send `gpt-6-luna` plus effort `gpt-6-luna(high)` if you need a reasoning tier.
+
+### Claude Models (Claude Code OAuth)
+
+**Claude 5.x (in 7.3.17):**
+- `claude-opus-5-5` — Opus 5.5 (API id, Sep 2026). Adaptive thinking is always on upstream; `-thinking-N` still strips to `claude-opus-5-5` and sets `thinking.type=adaptive`.
+- `claude-opus-5` — Opus 5
+- `claude-sonnet-5` — Sonnet 5
+- `claude-fable-5-1` / `claude-fable-5` — Fable 5.x
+
+**Claude 4.x still in catalog:**
+- `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`
+- `claude-sonnet-4-6`
+- `claude-haiku-4-5-20251001` and older dated snapshots
+
+**Extended thinking suffixes** (`*-thinking-NUMBER`):
+- Opus 4.6+ / Opus 5 / Fable 5 → `{"thinking": {"type": "adaptive"}}` (no `budget_tokens`)
+- Older Claude → `{"thinking": {"type": "enabled", "budget_tokens": N}}`
+- Presets: `-thinking-4000`, `-thinking-10000`, `-thinking-32000`
 
 ### GitHub Copilot Models
 
@@ -574,27 +634,38 @@ Antigravity provides access to Claude models with a generous usage quota (shared
 > [!NOTE]
 > Z.AI GLM models require an API key instead of OAuth authentication. Get your API key at [z.ai/manage-apikey/apikey-list](https://z.ai/manage-apikey/apikey-list) and add it in VibeConde auth dir (`~/.cli-proxy-api/`) with a Z.AI key file (same format as VibeProxy).
 
-### OpenAI Models
+### OpenAI / Codex models
 
-**GPT-5.5** (Latest):
-- `gpt-5.5` - Latest GPT with improved reasoning
+**GPT-6** (Codex OAuth; IDs from CLIProxyAPI 7.3.17):
+- `gpt-6-astra` — GPT-6 Astra (flagship; Plus/Pro/Team catalog, not Codex Free in this build)
+- `gpt-6-sol` — GPT-6 Sol
+- `gpt-6-luna` — GPT-6 Luna
 
-**GPT-5.4 / GPT-5.3 Codex**:
-- `gpt-5.4` - GPT-5.4 reasoning model
-- `gpt-5.4-mini` - Faster GPT-5.4 variant
-- `gpt-5.3-codex` - Codex model for coding tasks
-- `gpt-5.3-codex-spark` - Faster Codex variant for coding tasks
+**GPT-5.6 family:**
+- `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`
 
-**Reasoning Effort Control** (GPT-5.x):
+**GPT-5.5 / 5.4 / Codex:**
+- `gpt-5.5` — GPT-5.5
+- `gpt-5.4` / `gpt-5.4-mini`
+- `gpt-5.3-codex` / `gpt-5.3-codex-spark`
 
-Use parentheses syntax to control reasoning effort:
-- `gpt-5.5(none)` - No extended reasoning
-- `gpt-5.5(low)` - Low reasoning effort
-- `gpt-5.5(medium)` - Medium reasoning effort
-- `gpt-5.5(high)` - High reasoning effort
-- `gpt-5.5(xhigh)` - Extra high reasoning effort
+**Reasoning effort** (parentheses, OpenAI-compat path):
+- `gpt-6-astra(high)`, `gpt-6-luna(medium)`, `gpt-5.6-sol(xhigh)`
+- `gpt-5.5(none|low|medium|high|xhigh)` — same pattern as older GPT-5.x
 
-This works with any supported GPT-5.x model: `gpt-5.5(high)`, `gpt-5.4(medium)`, `gpt-5.3-codex(high)`, etc.
+Astra effort starts at **low** (no `none`) on the API. Sol/Luna accept `none` through `max`.
+
+### xAI / Grok models
+
+Requires `vibeconde login xai`. Catalog includes:
+- `grok-4.7` — Grok 4.7
+- `grok-4.7-build-fast` — faster Grok 4.7 tier
+- `grok-4.6`, `grok-4.5`, `grok-4.3`
+- `grok-build-0.1`, `grok-composer-2.5-fast`
+
+### DeepSeek (custom provider, not bundled OAuth)
+
+DeepSeek is **not** an OAuth login in CLIProxyAPI 7.3.17. Official V4.1 Flash id is `deepseek-flash` (DeepSeek API). Wire it as an openai-compat provider pointing at `https://api.deepseek.com` (or your gateway), then `vibeconde provider key-add deepseek YOUR_KEY`. Compatibility aliases `deepseek-v4-flash` / `deepseek-v4-pro` may still be accepted *by DeepSeek*, not by VibeConde OAuth.
 
 v0.1.5 ships CLIProxyAPI **7.3.17**. Keep it current with `make download-binary` (or the GitHub update workflow) so new models appear as soon as upstream supports them. After a bump, run `make test-regression` to confirm the Linux control plane still matches this fork.
 

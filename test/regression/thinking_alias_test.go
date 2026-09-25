@@ -61,6 +61,24 @@ func TestOpus46ThinkingIsAdaptive(t *testing.T) {
 	}
 }
 
+func TestOpus55ThinkingIsAdaptive(t *testing.T) {
+	body, _ := json.Marshal(map[string]interface{}{
+		"model": "claude-opus-5-5-thinking-10000",
+	})
+	res := proxy.TransformRequestBody(body, proxy.DefaultConfig())
+	var got map[string]interface{}
+	if err := json.Unmarshal(res.Body, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["model"] != "claude-opus-5-5" {
+		t.Errorf("model = %v", got["model"])
+	}
+	thinking, _ := got["thinking"].(map[string]interface{})
+	if thinking["type"] != "adaptive" {
+		t.Errorf("opus 5.5 thinking = %#v, want adaptive", thinking)
+	}
+}
+
 func TestSonnetThinkingUsesBudgetTokens(t *testing.T) {
 	body, _ := json.Marshal(map[string]interface{}{
 		"model": "claude-sonnet-4.6-thinking-4000",

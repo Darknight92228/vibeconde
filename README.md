@@ -23,8 +23,9 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ## Features
 
 - Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
-- Anthropic models (Opus 4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI **7.3.17** (`make download-binary` to refresh; same upstream as VibeProxy 1.8.311)
-- Extended thinking support for Claude models via model name suffixes (adaptive for Opus 4.6/4.7)
+- Anthropic models (Opus 5.5 / 5, Fable 5.1, Opus 4.8/4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI **7.3.17** (`make download-binary` to refresh; same upstream as VibeProxy 1.8.311)
+- Codex GPT-6 Astra / Sol / Luna and GPT-5.6 Sol / Terra / Luna; xAI Grok 4.7 when logged into those providers
+- Extended thinking support for Claude models via model name suffixes (adaptive for Opus 4.6+ / Opus 5 / Fable 5)
 - Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
 - Background daemon with systemd user-service integration
@@ -282,12 +283,13 @@ Use model name suffixes to enable extended thinking for Claude models:
 ```
 claude-sonnet-4-6-thinking-5000
 claude-opus-4-7-thinking-10000
+claude-opus-5-5-thinking-10000
 ```
 
 This will:
 1. Strip the `-thinking-NUMBER` suffix
 2. Add thinking parameters:
-   - Opus 4.6 / 4.7 → `{"thinking": {"type": "adaptive"}}`
+   - Opus 4.6+ / Opus 5 / Fable 5 → `{"thinking": {"type": "adaptive"}}`
    - Older Claude models → `{"thinking": {"type": "enabled", "budget_tokens": N}}`
 3. Add the `anthropic-beta: interleaved-thinking-2025-05-14` header
 
@@ -355,6 +357,7 @@ Go module: `github.com/Darknight92228/vibeconde`
 - Keep the Linux control plane: XDG paths, Unix IPC, systemd user unit, config composer, ThinkingProxy on `:8317`.
 - Add `make test-regression` / `test/regression` contracts for version bumps.
 - Login flags in this CLIProxyAPI: `-claude-login`, `-codex-login`, `-kimi-login`, `-antigravity-login`, `-xai-login`. Z.AI stays API-key. Copilot / Gemini / Qwen *new* OAuth logins are not in 7.3; existing `~/.cli-proxy-api` files still route.
+- Document 7.3.17 catalog names: `claude-opus-5-5`, `gpt-6-astra` / `gpt-6-sol` / `gpt-6-luna`, `grok-4.7`. DeepSeek V4.1 (`deepseek-flash`) is custom-provider only.
 
 ## License
 

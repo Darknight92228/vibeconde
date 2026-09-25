@@ -122,10 +122,16 @@ func TransformRequestBody(body []byte, cfg Config) TransformResult {
 }
 
 func isAdaptiveThinkingModel(model string) bool {
+	// Opus 4.6+ and the Claude 5 / Fable line require adaptive thinking
+	// (budget_tokens is rejected). Match dash and dot ids.
 	return strings.Contains(model, "opus-4-6") ||
-		strings.Contains(model, "opus-4-7") ||
 		strings.Contains(model, "opus-4.6") ||
-		strings.Contains(model, "opus-4.7")
+		strings.Contains(model, "opus-4-7") ||
+		strings.Contains(model, "opus-4.7") ||
+		strings.Contains(model, "opus-4-8") ||
+		strings.Contains(model, "opus-4.8") ||
+		strings.Contains(model, "opus-5") ||
+		strings.Contains(model, "fable-5")
 }
 
 func ensureMaxTokens(req map[string]interface{}, effectiveBudget int, cfg Config) {
