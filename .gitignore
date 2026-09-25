@@ -1,6 +1,7 @@
 # Build outputs
 bin/
 dist/
+.tmp/
 
 # Downloaded binary (large file, download fresh)
 assets/cli-proxy-api-plus/cli-proxy-api-plus

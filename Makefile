@@ -54,6 +54,10 @@ test: ## Run tests
 	@echo "Running tests..."
 	CGO_ENABLED=0 go test -v $$(go list ./... | grep -v '/cmd/vibeconde-tray$$')
 
+test-regression: ## Linux-server contract tests for version bumps
+	@echo "Running VibeConde regression contracts..."
+	CGO_ENABLED=0 go test -count=1 ./test/regression
+
 download-binary: ## Download CLIProxyAPI binary for Linux
 	@echo "Downloading CLIProxyAPI binary..."
 	@./scripts/download-binary.sh

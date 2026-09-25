@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta. Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.5**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -23,7 +23,7 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ## Features
 
 - Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
-- Anthropic models (Opus 4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI (`make download-binary` to refresh)
+- Anthropic models (Opus 4.7, Sonnet 4.6, and more) via bundled CLIProxyAPI **7.3.17** (`make download-binary` to refresh; same upstream as VibeProxy 1.8.311)
 - Extended thinking support for Claude models via model name suffixes (adaptive for Opus 4.6/4.7)
 - Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
@@ -62,7 +62,7 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install a specific version
-VERSION=v0.1.3 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+VERSION=v0.1.5 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
@@ -174,14 +174,13 @@ vibeconde stop
 # Login to services (OAuth / device code / API key)
 vibeconde login claude
 vibeconde login codex
-vibeconde login copilot
-vibeconde login gemini
 vibeconde login kimi
-vibeconde login qwen --email you@example.com
 vibeconde login antigravity
 vibeconde login xai
 # aliases also work: vibeconde login grok
 vibeconde login zai --api-key YOUR_ZAI_KEY
+# Existing Copilot / Gemini / Qwen auth files in ~/.cli-proxy-api still work.
+# CLIProxyAPI 7.3 dropped those login flags; new logins for them are not in this binary.
 
 # Logout
 vibeconde logout claude
@@ -336,6 +335,9 @@ make build-tray
 # Run tests
 make test
 
+# Linux-server contract tests (run after a VibeProxy / CLIProxyAPI bump)
+make test-regression
+
 # Format code
 make fmt
 
@@ -344,6 +346,15 @@ make run-daemon
 ```
 
 Go module: `github.com/Darknight92228/vibeconde`
+
+## Changelog
+
+### v0.1.5
+
+- Bundle CLIProxyAPI **7.3.17** (aligned with VibeProxy 1.8.311).
+- Keep the Linux control plane: XDG paths, Unix IPC, systemd user unit, config composer, ThinkingProxy on `:8317`.
+- Add `make test-regression` / `test/regression` contracts for version bumps.
+- Login flags in this CLIProxyAPI: `-claude-login`, `-codex-login`, `-kimi-login`, `-antigravity-login`, `-xai-login`. Z.AI stays API-key. Copilot / Gemini / Qwen *new* OAuth logins are not in 7.3; existing `~/.cli-proxy-api` files still route.
 
 ## License
 

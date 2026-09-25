@@ -95,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.3
+  Version: v0.1.5
 ```
 
 ## Step 3: Connect Your Accounts
@@ -118,23 +118,11 @@ vibeconde login codex
 
 Follow the browser authentication process.
 
-### GitHub Copilot (Optional)
+### GitHub Copilot / Gemini / Qwen (existing tokens only)
 
-```bash
-vibeconde login copilot
-```
+CLIProxyAPI **7.3.17** (bundled in VibeConde v0.1.5) dropped `-github-copilot-login`, `-login` (Gemini), and `-qwen-login`. Existing credential files under `~/.cli-proxy-api/` still work and still round-robin through `localhost:8317`.
 
-A device code will be copied to your clipboard. Paste it in the browser to authenticate.
-
-Provides access to Claude Opus 4.6, Sonnet 4.6, Haiku 4.5, GPT-5.5, GPT-5.3-Codex, and Gemini 3.1/3 Pro via GitHub's API.
-
-### Gemini (Optional - for Gemini 2.x models)
-
-```bash
-vibeconde login gemini
-```
-
-Sign in with your Google account and select a Google Cloud project.
+New Copilot / Gemini / Qwen OAuth from this CLI is not available until upstream restores those flags. Use Antigravity for Gemini 3.x / `gemini-claude-*`.
 
 ### Antigravity (Optional - for Gemini 3.1/3 Pro and gemini-claude-*)
 
@@ -158,12 +146,6 @@ vibeconde login xai
 ```
 
 Uses the same OAuth device flow as Grok CLI / xAI (`--xai-login` in CLIProxyAPI). Auth is stored under `~/.cli-proxy-api/xai-*.json`. Multiple Grok accounts can be added; they round-robin through `localhost:8317` like other providers.
-
-### Qwen (Optional)
-
-```bash
-vibeconde login qwen --email your@email.com
-```
 
 ### Z.AI GLM (Optional - API key)
 
@@ -502,7 +484,7 @@ vibeconde start -f           # Foreground (debug)
 
 # Account management
 vibeconde accounts           # List all accounts
-vibeconde login <service>    # Login (claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai)
+vibeconde login <service>    # Login (claude, codex, kimi, antigravity, xai, zai)
 vibeconde logout <service>   # Logout from a service
 
 # Providers / Z.AI
@@ -614,7 +596,7 @@ Use parentheses syntax to control reasoning effort:
 
 This works with any supported GPT-5.x model: `gpt-5.5(high)`, `gpt-5.4(medium)`, `gpt-5.3-codex(high)`, etc.
 
-Keep CLIProxyAPI current with `make download-binary` (or the GitHub update workflow) so new models appear as soon as upstream supports them.
+v0.1.5 ships CLIProxyAPI **7.3.17**. Keep it current with `make download-binary` (or the GitHub update workflow) so new models appear as soon as upstream supports them. After a bump, run `make test-regression` to confirm the Linux control plane still matches this fork.
 
 ## Troubleshooting
 
