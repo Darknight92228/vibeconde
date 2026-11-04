@@ -95,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.9
+  Version: v0.1.10
 ```
 
 ## Step 3: Connect Your Accounts
@@ -348,7 +348,7 @@ vibeconde version
 
 IDs below are in bundled CLIProxyAPI **8.0.54**. A public name can still 404 here until that catalog (or a custom openai-compat provider) lists it.
 
-### Generation floor (v0.1.9)
+### Generation floor (v0.1.10)
 
 | Family | Current (main agent) | One gen back | Sub-agent (cheap/fast) | Do not use |
 |--------|----------------------|--------------|------------------------|------------|
@@ -359,7 +359,7 @@ IDs below are in bundled CLIProxyAPI **8.0.54**. A public name can still 404 her
 | Gemini (Antigravity) | `gemini-3.8-flash-high` / `gemini-3.7-flash-high` | `gemini-3.6-flash-high` | flash-lite / flash-image | Gemini 2.x |
 | Z.AI | `glm-5` | `glm-4.7` | `glm-4-flash` | GLM-4-Plus / Air as main agents |
 
-| Model | Through VibeConde v0.1.9? | Login |
+| Model | Through VibeConde v0.1.10? | Login |
 |-------|---------------------------|-------|
 | `claude-opus-5-5` | **Yes** | `vibeconde login claude` |
 | `gpt-6-astra` | **Yes** (Codex Plus/Pro/Team, not Free) | `vibeconde login codex` |
