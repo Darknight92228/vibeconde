@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.8**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.9**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -66,7 +66,7 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install a specific version
-VERSION=v0.1.8 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+VERSION=v0.1.9 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
@@ -379,6 +379,12 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.9
+
+- `vibeconde login <service>` prints the login URL in the terminal for every provider, plus the user code on device flows, so there is no need to search the logs.
+- A login that fails early now shows the backend error instead of reporting success.
+- Starting a login again waits for the previous attempt to exit, so its callback port is free.
 
 ### v0.1.8
 
