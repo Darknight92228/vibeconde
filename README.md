@@ -8,7 +8,7 @@
 
 ## What is this?
 
-If you use [VibeProxy](https://github.com/automazeio/vibeproxy) on macOS to route AI requests through your existing subscriptions, **VibeConde is the equivalent for Linux**. It lets you use tools like [Factory CLI (Droid)](https://app.factory.ai), Cursor, Continue, and other AI coding assistants with your personal Claude Code Pro/Max, ChatGPT Plus/Pro, Gemini, Kimi, Qwen, Antigravity, xAI/Grok, and Z.AI accounts — no separate API keys required for OAuth providers.
+If you use [VibeProxy](https://github.com/automazeio/vibeproxy) on macOS to route AI requests through your existing subscriptions, **VibeConde is the equivalent for Linux**. It lets you use tools like [Factory CLI (Droid)](https://app.factory.ai), Cursor, Continue, and other AI coding assistants with your personal Claude Code Pro/Max, ChatGPT Plus/Pro, Gemini, Kimi, Qwen, Antigravity, xAI/Grok, Meta, and Z.AI accounts — no separate API keys required for OAuth providers.
 
 ```
 Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
@@ -22,12 +22,13 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 
 ## Features
 
-- Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
-- Anthropic: Opus 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back) via CLIProxyAPI **8.0.54**. Older than Opus 5 is not recommended.
-- Codex: GPT-6 Astra / Sol / Luna (current) and GPT-5.6 Sol / Terra / Luna (one gen back). Older than GPT-5.6 is not recommended.
+- Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Meta/Muse, Z.AI GLM)
+- Bundled backend: CLIProxyAPI **8.0.54**.
+- Anthropic: Opus 5.5 / Sonnet 5.5 / Haiku 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back). Older than Opus 5 is not recommended.
+- Codex: GPT-6.1 Sol / Terra and GPT-6 Astra / Sol / Luna (current), GPT-5.6 Sol / Terra / Luna (one gen back). Older than GPT-5.6 is not recommended. Free plans get `gpt-6.1-terra` and `gpt-6-luna`, not Astra or Sol.
 - xAI: Grok 4.7 (main) and Grok 4.6 (one gen back); `grok-4.7-build-fast` as a cheap sub-agent.
-- Meta: Muse Spark 1.3 (`muse-spark-1.3`, 1M context) via `vibeconde login meta`.
-- Extended thinking suffixes: Opus 5 / Fable 5 → adaptive `thinking.type`
+- Meta: Muse Spark 1.3 (`muse-spark-1.3`, 1M context) and Muse Wonder 1.0 (`muse-wonder-1.0`, `muse-wonder-full-1.0`) via `vibeconde login meta`. `-contributor` ids are cheaper, but Meta uses that traffic to improve its products.
+- Extended thinking suffixes: Opus 5 / 5.5 and Fable 5 → adaptive `thinking.type`
 - Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
 - Background daemon with systemd user-service integration
@@ -141,7 +142,7 @@ make install PREFIX=$HOME/.local
 |----------------|------|
 | `vibeconded` | Background daemon |
 | `vibeconde` | CLI |
-| `vibeconde-tray` | Optional system tray (build with `make build-tray`) |
+| `vibeconde-tray` | Optional system tray (build with `make build-tray`; not installed by `install.sh`) |
 | `cli-proxy-api-plus` | Proxy backend (CLIProxyAPI), under `$PREFIX/share/vibeconde/bin/` or `~/.local/share/vibeconde/bin/` |
 
 ### Systemd Service (Optional)
@@ -179,14 +180,12 @@ vibeconde login claude
 vibeconde login codex
 vibeconde login kimi
 vibeconde login antigravity
-vibeconde login xai
-# aliases also work: vibeconde login grok
-
-# Meta / Muse Spark (device flow: prints a URL and a code)
-vibeconde login meta
+vibeconde login xai   # device flow; alias: grok
+vibeconde login meta  # device flow; aliases: muse, muse-code, muse-spark
 vibeconde login zai --api-key YOUR_ZAI_KEY
-# Existing Copilot / Gemini / Qwen auth files in ~/.cli-proxy-api still work.
-# CLIProxyAPI 7.3 dropped those login flags; new logins for them are not in this binary.
+# Copilot / Gemini / Qwen: the bundled backend has no login flags for these, so
+# new logins are refused with a clear message. Existing auth files in
+# ~/.cli-proxy-api still work.
 
 # Logout
 vibeconde logout claude
@@ -276,11 +275,36 @@ logging:
 At startup, VibeConde composes the CLIProxyAPI backend config into `~/.cli-proxy-api/merged-config.yaml` from:
 bundled `config.yaml`, optional `~/.config/vibeconde/proxy-config.yaml`, Z.AI / custom provider keys, and `providers.enabled`.
 
+### Client Versions
+
+The backend identifies itself upstream as the official CLIs:
+
+| CLI | Version | Set by |
+|-----|---------|--------|
+| Grok | latest `@xai-official/grok` | Backend, refreshed from npm every 3 hours |
+| Claude Code | `2.1.318` | Bundled `config.yaml` |
+| Codex | `0.166.0` | Bundled `config.yaml` |
+
+To override Claude or Codex, set the same keys in `~/.config/vibeconde/proxy-config.yaml`. They merge over the bundled config:
+
+```yaml
+upstream:
+  claude:
+    header-defaults:
+      user-agent: "claude-cli/2.1.318 (external, cli)"
+oauth:
+  providers:
+    codex:
+      header-defaults:
+        user-agent: "codex-tui/0.166.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.166.0)"
+```
+
 ### Security Notes
 
 - **bind_address**: Default `127.0.0.1` only accepts local connections. Setting to `0.0.0.0` exposes the proxy to the network.
 - **amp.enabled**: Disabled by default. Enabling allows forwarding requests to ampcode.com.
 - **amp.restrict_management_to_localhost**: When enabled, Amp management API requests are only accepted from localhost even if bound to `0.0.0.0`.
+- **vercel.api_key**: Stored in plaintext in `config.yaml`. Keep that file private.
 
 ## Extended Thinking
 
@@ -293,7 +317,7 @@ claude-opus-5-thinking-10000
 
 This will:
 1. Strip the `-thinking-NUMBER` suffix
-2. Add `{"thinking": {"type": "adaptive"}}` for Opus 5 / Fable 5 (no `budget_tokens`)
+2. Add `{"thinking": {"type": "adaptive"}}` for Opus 4.6+, Opus 5 / 5.5, and Fable 5 (no `budget_tokens`). Other Claude models get `{"type": "enabled"}` with `budget_tokens`.
 3. Add the `anthropic-beta: interleaved-thinking-2025-05-14` header
 
 Recommended Factory ids: current + one generation back only (see FACTORY_SETUP.md). Cheap/fast ids (`gpt-6-luna`, `grok-4.7-build-fast`) are for sub-agents, not main agents.
