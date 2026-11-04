@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.5**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.6**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -64,7 +64,7 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install a specific version
-VERSION=v0.1.5 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+VERSION=v0.1.6 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
@@ -350,6 +350,12 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.6
+
+- Bundle CLIProxyAPI **8.0.54** (was 7.3.17); build with Go 1.27, CI lint on golangci-lint v2.
+- Refuse Copilot / Gemini / Qwen login with a clear message when the bundled backend does not define the flag.
+- Fix a panic when the IPC client closes while notifications are streaming, and a data race / double `Wait` in the backend process manager.
 
 ### v0.1.5
 
