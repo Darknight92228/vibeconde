@@ -172,7 +172,7 @@ vibeconde status
 vibeconde logs
 vibeconde logs -f  # Follow mode
 
-# Stop the daemon
+# Stop the proxy (the daemon keeps running)
 vibeconde stop
 
 # Login to services (OAuth / device code / API key)
@@ -385,6 +385,9 @@ Go module: `github.com/Darknight92228/vibeconde`
 - `vibeconde login <service>` prints the login URL in the terminal for every provider, plus the user code on device flows, so there is no need to search the logs.
 - A login that fails early now shows the backend error instead of reporting success.
 - Starting a login again waits for the previous attempt to exit, so its callback port is free.
+- Logins that redirect to `localhost` (Claude, Codex, Antigravity) print the `ssh -L` tunnel command needed when the browser is on another machine.
+- `install.sh` retries while a new release's files are still publishing, and restarts a running daemon so updates take effect.
+- `vibeconde stop` now says what it does: it stops the proxy and leaves the daemon running.
 
 ### v0.1.8
 

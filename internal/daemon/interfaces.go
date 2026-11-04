@@ -43,6 +43,7 @@ type AuthManager interface {
 // LoginManager abstracts OAuth login flows.
 type LoginManager interface {
 	StartLogin(opts auth.LoginOptions) (*auth.LoginResult, error)
+	CancelLogin()
 }
 
 // Deps holds all daemon dependencies for injection.

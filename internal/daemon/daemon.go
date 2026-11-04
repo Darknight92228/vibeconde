@@ -635,6 +635,9 @@ func (d *Daemon) shutdown() {
 	d.running = false
 	d.mu.Unlock()
 
+	// An orphaned login would keep holding its callback port
+	d.loginMgr.CancelLogin()
+
 	// Stop the ThinkingProxy
 	d.thinkingProxy.Stop()
 

@@ -64,7 +64,7 @@ func startCmd() *cobra.Command {
 func stopCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "stop",
-		Short: "Stop the VibeConde daemon",
+		Short: "Stop the proxy (the daemon keeps running)",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := ipc.Connect()
 			if err != nil {
@@ -78,7 +78,7 @@ func stopCmd() *cobra.Command {
 				return fmt.Errorf("failed to stop daemon: %w", err)
 			}
 
-			fmt.Println("Daemon stopped")
+			fmt.Println("Proxy stopped (the daemon keeps running)")
 			return nil
 		},
 	}

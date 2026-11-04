@@ -128,6 +128,8 @@ type mockLoginManager struct {
 	loginErr error
 }
 
+func (m *mockLoginManager) CancelLogin() {}
+
 func (m *mockLoginManager) StartLogin(opts auth.LoginOptions) (*auth.LoginResult, error) {
 	if m.loginErr != nil {
 		return nil, m.loginErr

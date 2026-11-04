@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"os/exec"
 	"regexp"
@@ -231,11 +232,30 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 	}, nil
 }
 
+// callbackPort returns the local port a login URL redirects back to, or ""
+// when the login finishes without a local callback.
+func callbackPort(loginURL string) string {
+	login, err := url.Parse(loginURL)
+	if err != nil {
+		return ""
+	}
+	redirect, err := url.Parse(login.Query().Get("redirect_uri"))
+	if err != nil || redirect.Hostname() != "localhost" {
+		return ""
+	}
+	return redirect.Port()
+}
+
 // loginMessage is the text shown to the user once the login URL is known.
 func loginMessage(name, loginURL, code string) string {
 	msg := name + " authentication started.\n\nOpen this URL in your browser:\n" + loginURL + "\n\n"
 	if code != "" {
 		msg += "User code: " + code + " (copied to clipboard if available)\n\n"
+	}
+	if port := callbackPort(loginURL); port != "" {
+		msg += "On a remote server? The browser must reach this machine's port " + port +
+			", so first run this on your own computer:\n" +
+			"ssh -L " + port + ":127.0.0.1:" + port + " USER@SERVER\n\n"
 	}
 	return msg + "Approve the login, then run: vibeconde accounts"
 }
@@ -316,8 +336,8 @@ func extractLoginURL(output string) string {
 		if strings.HasPrefix(line, "[") {
 			continue
 		}
-		if url := loginURLPattern.FindString(line); url != "" {
-			return url
+		if found := loginURLPattern.FindString(line); found != "" {
+			return found
 		}
 	}
 	return ""

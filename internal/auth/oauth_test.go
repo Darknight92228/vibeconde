@@ -120,6 +120,40 @@ func TestExtractLoginURL(t *testing.T) {
 	}
 }
 
+func TestLoginMessageTunnelHint(t *testing.T) {
+	tests := []struct {
+		name string
+		url  string
+		want string
+	}{
+		{
+			name: "local callback",
+			url:  "https://auth.openai.com/oauth/authorize?client_id=x&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&state=y",
+			want: "ssh -L 1455:127.0.0.1:1455 USER@SERVER",
+		},
+		{
+			name: "device flow",
+			url:  "https://accounts.x.ai/oauth2/device?user_code=ASNK-5W9M",
+		},
+		{
+			name: "remote callback",
+			url:  "https://example.com/auth?redirect_uri=https%3A%2F%2Fexample.com%3A8443%2Fcallback",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			msg := loginMessage("Test", tt.url, "")
+			if tt.want == "" && strings.Contains(msg, "ssh -L") {
+				t.Errorf("unexpected tunnel hint:\n%s", msg)
+			}
+			if !strings.Contains(msg, tt.want) {
+				t.Errorf("message missing %q:\n%s", tt.want, msg)
+			}
+		})
+	}
+}
+
 // fakeBackend installs a backend that answers -h with the given login flag
 // and otherwise runs script.
 func fakeBackend(t *testing.T, flag, script string) {

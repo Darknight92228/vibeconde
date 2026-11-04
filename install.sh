@@ -80,9 +80,16 @@ download_release() {
     
     info "Downloading VibeConde ${version} for ${os}/${arch}..."
     
-    if ! curl -fsSL "$url" -o "${tmpdir}/${filename}"; then
-        error "Failed to download from ${url}"
-    fi
+    # A new release's files appear shortly after its tag does.
+    local attempt attempts=8
+    for ((attempt = 1; attempt <= attempts; attempt++)); do
+        curl -fsSL "$url" -o "${tmpdir}/${filename}" && break
+        if ((attempt == attempts)); then
+            error "Failed to download from ${url}"
+        fi
+        warn "Download not ready, retrying in 15s (${attempt}/${attempts})..."
+        sleep 15
+    done
     
     info "Extracting..."
     tar -xzf "${tmpdir}/${filename}" -C "${tmpdir}"
@@ -153,6 +160,27 @@ EOF
     echo "    systemctl --user start vibeconde"
 }
 
+# Restart a running daemon so the update takes effect. "vibeconde stop" only
+# stops the proxy, so the old daemon has to be signalled directly.
+restart_daemon() {
+    local uid
+    uid=$(id -u)
+    pgrep -x -u "$uid" vibeconded > /dev/null || return 0
+
+    info "Restarting the running daemon..."
+    pkill -x -u "$uid" vibeconded || true
+    for _ in {1..60}; do
+        pgrep -x -u "$uid" vibeconded > /dev/null || break
+        sleep 0.25
+    done
+
+    if PATH="${INSTALL_DIR}:${PATH}" "${INSTALL_DIR}/vibeconde" start; then
+        success "Daemon restarted on ${1}"
+    else
+        warn "Could not restart the daemon. Run: vibeconde start"
+    fi
+}
+
 # Check if install dir is in PATH
 check_path() {
     if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
@@ -199,6 +227,8 @@ main() {
     if [[ "$INSTALL_SYSTEMD" == "true" ]]; then
         install_systemd_service
     fi
+    
+    restart_daemon "$version"
     
     check_path
     
