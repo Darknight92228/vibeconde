@@ -46,3 +46,18 @@ quota-exceeded:
 
 # No API keys needed for OAuth-based providers
 generative-language-api-key: []
+
+# Client identities sent upstream. Keep in step with the latest official CLIs
+# (npm: @anthropic-ai/claude-code, @openai/codex). The Grok CLI version is
+# refreshed from npm by the backend itself (xai_version, every 3h).
+# Claude: stay within the same major.minor line the backend was measured on.
+upstream:
+  claude:
+    header-defaults:
+      user-agent: "claude-cli/2.1.318 (external, cli)"
+
+oauth:
+  providers:
+    codex:
+      header-defaults:
+        user-agent: "codex-tui/0.166.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.166.0)"
