@@ -27,6 +27,7 @@ type Manager struct {
 	running    bool
 	pid        int
 	cancelFunc context.CancelFunc
+	exited     chan struct{} // closed by waitForExit once cmd has been reaped
 
 	// Callbacks
 	OnStatusChange func(running bool)
@@ -101,7 +102,8 @@ func (m *Manager) Start() error {
 	go m.captureOutput(stderr, "stderr")
 
 	// Monitor process exit
-	go m.waitForExit()
+	m.exited = make(chan struct{})
+	go m.waitForExit(m.cmd, m.exited)
 
 	// Release lock before sleeping
 	m.mu.Unlock()
@@ -141,15 +143,10 @@ func (m *Manager) Stop() error {
 		m.log(fmt.Sprintf("Failed to send SIGTERM: %v", err))
 	}
 
-	// Wait for graceful shutdown with timeout
-	done := make(chan struct{})
-	go func() {
-		m.cmd.Wait()
-		close(done)
-	}()
-
+	// Wait for graceful shutdown with timeout. waitForExit owns cmd.Wait and
+	// closes m.exited after reaping, so Stop never calls Wait itself.
 	select {
-	case <-done:
+	case <-m.exited:
 		m.log("Process stopped gracefully")
 	case <-time.After(m.cfg.Process.GracefulTimeout):
 		// Force kill
@@ -157,6 +154,7 @@ func (m *Manager) Stop() error {
 		if err := m.cmd.Process.Kill(); err != nil {
 			m.log(fmt.Sprintf("Failed to kill process: %v", err))
 		}
+		<-m.exited
 	}
 
 	// Cancel the context
@@ -215,12 +213,10 @@ func (m *Manager) captureOutput(r io.Reader, source string) {
 	}
 }
 
-func (m *Manager) waitForExit() {
-	if m.cmd == nil {
-		return
-	}
-
-	err := m.cmd.Wait()
+func (m *Manager) waitForExit(cmd *exec.Cmd, exited chan struct{}) {
+	err := cmd.Wait()
+	// Signal Stop before taking m.mu: Stop holds m.mu while it waits on exited.
+	close(exited)
 
 	m.mu.Lock()
 	wasRunning := m.running

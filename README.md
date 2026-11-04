@@ -23,7 +23,7 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ## Features
 
 - Proxy server for multiple AI services (Claude, ChatGPT/Codex, Gemini, Kimi, Qwen, Antigravity, GitHub Copilot, xAI/Grok, Z.AI GLM)
-- Anthropic: Opus 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back) via CLIProxyAPI **7.3.17**. Older than Opus 5 is not recommended.
+- Anthropic: Opus 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back) via CLIProxyAPI **8.0.54**. Older than Opus 5 is not recommended.
 - Codex: GPT-6 Astra / Sol / Luna (current) and GPT-5.6 Sol / Terra / Luna (one gen back). Older than GPT-5.6 is not recommended.
 - xAI: Grok 4.7 (main) and Grok 4.6 (one gen back); `grok-4.7-build-fast` as a cheap sub-agent.
 - Extended thinking suffixes: Opus 5 / Fable 5 → adaptive `thinking.type`
@@ -38,7 +38,7 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 ## Requirements
 
 - Linux (amd64 or arm64)
-- Go 1.22+ (for building from source)
+- Go 1.27+ (for building from source)
 - systemd (optional, for service management)
 
 ## Installation
@@ -293,7 +293,7 @@ This will:
 
 Recommended Factory ids: current + one generation back only (see FACTORY_SETUP.md). Cheap/fast ids (`gpt-6-luna`, `grok-4.7-build-fast`) are for sub-agents, not main agents.
 
-GPT-6 Luna effort is a suffix on the same id, not extra models: `gpt-6-luna(low|medium|high|xhigh|max)` (no `none` in CLIProxyAPI 7.3.17). VibeConde forwards the suffix; Codex may still reject a tier for your plan.
+GPT-6 Luna effort is a suffix on the same id, not extra models: `gpt-6-luna(low|medium|high|xhigh|max)` (no `none` in CLIProxyAPI 8.0.54). VibeConde forwards the suffix; Codex may still reject a tier for your plan.
 
 ## Architecture
 

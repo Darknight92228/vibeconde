@@ -60,6 +60,14 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 
 	configPath := lm.getConfigPath()
 
+	// Refuse flows the bundled backend dropped, instead of surfacing a raw
+	// Go "flag provided but not defined" error.
+	if flag := opts.Service.LoginFlag(); flag != "" {
+		if defined, probed := backendDefinesFlag(binaryPath, flag); probed && !defined {
+			return nil, fmt.Errorf("%s login is not supported by the bundled backend (it does not define %s)", opts.Service, flag)
+		}
+	}
+
 	// Build arguments
 	args := []string{"--config", configPath, opts.Service.LoginFlag()}
 

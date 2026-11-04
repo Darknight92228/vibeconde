@@ -6,7 +6,7 @@
 #
 # Optional env:
 #   TARGET_ARCH / GOARCH  - amd64 or arm64 (default: host arch)
-#   CLIPROXY_VERSION      - pin version (e.g. 7.3.17); skips GitHub API "latest"
+#   CLIPROXY_VERSION      - pin version (e.g. 8.0.54); skips GitHub API "latest"
 #   GITHUB_TOKEN          - used for API auth when resolving "latest"
 #
 

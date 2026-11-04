@@ -419,7 +419,7 @@ func dedupeStrings(in []string) []string {
 
 func defaultProviderTitle(id string) string {
 	parts := strings.FieldsFunc(id, func(r rune) bool {
-		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9')
+		return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9')
 	})
 	for i, p := range parts {
 		if p == "" {

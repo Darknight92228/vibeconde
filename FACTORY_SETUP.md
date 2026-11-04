@@ -17,7 +17,7 @@ VibeConde manages OAuth tokens, auto-refreshes them, routes requests, and handle
 ## Prerequisites
 
 - Linux (tested on Ubuntu 22.04+/24.04, Debian 12+/Trixie, Fedora 38+; also via Podman Ubuntu/Debian containers)
-- Go 1.22+ (for building from source)
+- Go 1.27+ (for building from source)
 - Active **Claude Code Pro/Max** subscription for Anthropic access
 - Active **ChatGPT Plus/Pro** subscription for OpenAI Codex access
 - **Google account** for Antigravity access (provides Gemini 3.1/3 Pro models - optional)
@@ -120,7 +120,7 @@ Follow the browser authentication process.
 
 ### GitHub Copilot / Gemini / Qwen (existing tokens only)
 
-CLIProxyAPI **7.3.17** (bundled in VibeConde v0.1.5) dropped `-github-copilot-login`, `-login` (Gemini), and `-qwen-login`. Existing credential files under `~/.cli-proxy-api/` still work and still round-robin through `localhost:8317`.
+CLIProxyAPI **7.3.17** and later (including the bundled **8.0.54**) do not define `-github-copilot-login`, `-login` (Gemini), and `-qwen-login`. Existing credential files under `~/.cli-proxy-api/` still work and still round-robin through `localhost:8317`.
 
 New Copilot / Gemini / Qwen OAuth from this CLI is not available until upstream restores those flags. Use Antigravity for Gemini 3.x / `gemini-claude-*`.
 
@@ -346,7 +346,7 @@ vibeconde version
 
 **Policy: current generation + one generation back.** Older IDs still exist in CLIProxyAPI's catalog; they are not recommended. They cost more for less depth. Cheap small/fast models are for **sub-agents** (many parallel instances), not main agents.
 
-IDs below are in bundled CLIProxyAPI **7.3.17**. A public name can still 404 here until that catalog (or a custom openai-compat provider) lists it.
+IDs below are in bundled CLIProxyAPI **8.0.54**. A public name can still 404 here until that catalog (or a custom openai-compat provider) lists it.
 
 ### Generation floor (v0.1.5)
 
@@ -366,7 +366,8 @@ IDs below are in bundled CLIProxyAPI **7.3.17**. A public name can still 404 her
 | `gpt-6-sol` / `gpt-6-luna` | **Yes** | `login codex` |
 | `grok-4.7` / `grok-4.6` | **Yes** | `vibeconde login xai` |
 | `deepseek-flash` | **Custom provider only** | `vibeconde provider key-add` |
-| Sonnet 5.5 / Haiku 5.5 | **Not in 7.3.17** | wait for CLIProxyAPI bump |
+| Sonnet 5.5 / Haiku 5.5 | **In the 8.0.54 catalog** (`claude-sonnet-5-5`, `claude-haiku-5-5`; found in the binary, not yet exercised live) | `vibeconde login claude` |
+| GPT-6.1 (`gpt-6.1-sol`, `gpt-6.1-terra`) | **In the 8.0.54 catalog** (found in the binary, not yet exercised live; generation floor above not yet moved) | `vibeconde login codex` |
 
 Use exact catalog IDs. `gpt-6-luna-high` is a LiteLLM display name — send `gpt-6-luna` or `gpt-6-luna(high)`.
 
@@ -384,7 +385,7 @@ Use exact catalog IDs. `gpt-6-luna-high` is a LiteLLM display name — send `gpt
 
 #### GPT-6 Luna effort (not separate models)
 
-Luna is **one** catalog id: `gpt-6-luna`. Low / medium / high / xhigh / max are **effort levels** on that id, forwarded by CLIProxyAPI 7.3.17 (`thinking.levels`). They are not five different models.
+Luna is **one** catalog id: `gpt-6-luna`. Low / medium / high / xhigh / max are **effort levels** on that id, forwarded by CLIProxyAPI 8.0.54 (`thinking.levels`). They are not five different models.
 
 | Factory `model` | Meaning |
 |-----------------|--------|
@@ -395,7 +396,7 @@ Luna is **one** catalog id: `gpt-6-luna`. Low / medium / high / xhigh / max are 
 | `gpt-6-luna(xhigh)` | Extra high |
 | `gpt-6-luna(max)` | Max |
 
-`none` is **not** in the 7.3.17 Luna/Astra/Sol catalog. Same suffix works on `gpt-6-sol`, `gpt-6-astra`, and `gpt-5.6-luna`.
+`none` is **not** in the 8.0.54 Luna/Astra/Sol catalog. Same suffix works on `gpt-6-sol`, `gpt-6-astra`, and `gpt-5.6-luna`.
 
 **Will every level work?** VibeConde will send it. Whether Codex **accepts** it depends on the logged-in ChatGPT/Codex plan (Free vs Plus/Pro/Team) and OpenAI. If a tier 400s, that account cannot use it — try the next lower suffix. `gpt-6-astra` is not on Codex Free in this catalog.
 
@@ -418,7 +419,7 @@ Official V4.1 Flash id: `deepseek-flash`. Point an openai-compat provider at `ht
 
 API key at [z.ai](https://z.ai/manage-apikey/apikey-list). Main: `glm-5`. One back: `glm-4.7`. Sub-agent: `glm-4-flash`.
 
-v0.1.5 ships CLIProxyAPI **7.3.17**. After `make download-binary`, run `make test-regression`. When a new generation ships, drop the old floor (e.g. when Opus 5.6 exists, drop Opus 5).
+The bundled backend is CLIProxyAPI **8.0.54**. After `make download-binary`, run `make test-regression`. When a new generation ships, drop the old floor (e.g. when Opus 5.6 exists, drop Opus 5).
 
 ## Troubleshooting
 

@@ -119,23 +119,18 @@ func (c *Client) Close() error {
 	}
 
 	c.closed = true
-	close(c.notifications)
+	// readLoop exits when the connection closes and then closes notifications.
 	return c.conn.Close()
 }
 
+// readLoop is the only goroutine that sends on or closes c.notifications.
 func (c *Client) readLoop() {
+	defer close(c.notifications)
+
 	for c.scanner.Scan() {
 		line := c.scanner.Bytes()
 		if len(line) == 0 {
 			continue
-		}
-
-		// Check if client is closed
-		c.mu.Lock()
-		closed := c.closed
-		c.mu.Unlock()
-		if closed {
-			return
 		}
 
 		// Try to parse as response first (has id field)
@@ -152,14 +147,6 @@ func (c *Client) readLoop() {
 				ch <- &resp
 			}
 			continue
-		}
-
-		// Try to parse as notification (only if not closed)
-		c.mu.Lock()
-		closed = c.closed
-		c.mu.Unlock()
-		if closed {
-			return
 		}
 
 		var notif Notification
