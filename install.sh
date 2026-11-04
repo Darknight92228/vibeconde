@@ -58,11 +58,12 @@ detect_arch() {
     esac
 }
 
-# Get latest version from GitHub API
+# Get latest version from the releases/latest redirect. Unlike the GitHub API,
+# it is not rate-limited per IP, which breaks installs on shared servers.
 get_latest_version() {
-    curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | \
-        grep '"tag_name":' | \
-        sed -E 's/.*"([^"]+)".*/\1/'
+    curl -fsSI "https://github.com/${REPO}/releases/latest" | \
+        tr -d '\r' | \
+        sed -n 's|^[Ll]ocation: .*/releases/tag/||p'
 }
 
 # Download and extract release
