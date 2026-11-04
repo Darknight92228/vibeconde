@@ -356,7 +356,7 @@ func (app *TrayApp) toggleProxy() {
 
 func (app *TrayApp) showAddAccountMenu() {
 	// Launch terminal with login command selection
-	services := []string{"claude", "codex", "copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "zai"}
+	services := []string{"claude", "codex", "copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "meta", "zai"}
 
 	// Use zenity or kdialog if available for a simple selection
 	if path, err := exec.LookPath("zenity"); err == nil {
@@ -371,6 +371,7 @@ func (app *TrayApp) showAddAccountMenu() {
 			"qwen", "Qwen",
 			"antigravity", "Antigravity",
 			"xai", "xAI / Grok CLI",
+			"meta", "Meta / Muse Spark",
 			"zai", "Z.AI GLM")
 		output, err := cmd.Output()
 		if err == nil {

@@ -13,6 +13,7 @@ var OAuthProviderKeys = map[string]string{
 	"antigravity":    "antigravity",
 	"qwen":           "qwen",
 	"xai":            "xai",
+	"meta":           "meta",
 }
 
 // ReservedCustomProviderKeys are provider IDs that cannot be declared as custom openai-compatibility entries

@@ -97,8 +97,8 @@ func TestParseServiceType(t *testing.T) {
 func TestAllServices(t *testing.T) {
 	services := AllServices()
 
-	if len(services) != 9 {
-		t.Errorf("AllServices() returned %d services, want 9", len(services))
+	if len(services) != 10 {
+		t.Errorf("AllServices() returned %d services, want 10", len(services))
 	}
 
 	expected := map[ServiceType]bool{
@@ -110,6 +110,7 @@ func TestAllServices(t *testing.T) {
 		ServiceQwen:        true,
 		ServiceAntigravity: true,
 		ServiceXAI:         true,
+		ServiceMeta:        true,
 		ServiceZAI:         true,
 	}
 

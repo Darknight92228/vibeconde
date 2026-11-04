@@ -95,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.7
+  Version: v0.1.8
 ```
 
 ## Step 3: Connect Your Accounts
@@ -348,7 +348,7 @@ vibeconde version
 
 IDs below are in bundled CLIProxyAPI **8.0.54**. A public name can still 404 here until that catalog (or a custom openai-compat provider) lists it.
 
-### Generation floor (v0.1.7)
+### Generation floor (v0.1.8)
 
 | Family | Current (main agent) | One gen back | Sub-agent (cheap/fast) | Do not use |
 |--------|----------------------|--------------|------------------------|------------|
@@ -359,12 +359,13 @@ IDs below are in bundled CLIProxyAPI **8.0.54**. A public name can still 404 her
 | Gemini (Antigravity) | `gemini-3.8-flash-high` / `gemini-3.7-flash-high` | `gemini-3.6-flash-high` | flash-lite / flash-image | Gemini 2.x |
 | Z.AI | `glm-5` | `glm-4.7` | `glm-4-flash` | GLM-4-Plus / Air as main agents |
 
-| Model | Through VibeConde v0.1.7? | Login |
+| Model | Through VibeConde v0.1.8? | Login |
 |-------|---------------------------|-------|
 | `claude-opus-5-5` | **Yes** | `vibeconde login claude` |
 | `gpt-6-astra` | **Yes** (Codex Plus/Pro/Team, not Free) | `vibeconde login codex` |
 | `gpt-6-sol` / `gpt-6-luna` | **Yes** | `login codex` |
 | `grok-4.7` / `grok-4.6` | **Yes** | `vibeconde login xai` |
+| `muse-spark-1.3` | **In the 8.0.54 catalog** (found in the binary, not yet exercised live) | `vibeconde login meta` |
 | `deepseek-flash` | **Custom provider only** | `vibeconde provider key-add` |
 | Sonnet 5.5 / Haiku 5.5 | **In the 8.0.54 catalog** (`claude-sonnet-5-5`, `claude-haiku-5-5`; found in the binary, not yet exercised live) | `vibeconde login claude` |
 | GPT-6.1 (`gpt-6.1-sol`, `gpt-6.1-terra`) | **In the 8.0.54 catalog** (found in the binary, not yet exercised live; generation floor above not yet moved) | `vibeconde login codex` |
@@ -404,6 +405,13 @@ Luna is **one** catalog id: `gpt-6-luna`. Low / medium / high / xhigh / max are 
 
 - **Main:** `grok-4.7` and `grok-4.6`
 - **Sub-agent:** `grok-4.7-build-fast` (or the next cheap Build successor). Run many instances of the cheap/fast id, not a second main-agent Grok.
+
+### Meta Muse Spark (`vibeconde login meta`)
+
+- **Main:** `muse-spark-1.3` (1M context). One back: `muse-spark-1.2`.
+- `-contributor` ids (`muse-spark-1.3-contributor`) are much cheaper, but Meta uses that traffic to improve its products. Do not send private code to them.
+
+Login is a device flow: open the printed URL and enter the code. Factory: `"provider": "openai"`, `base_url` `http://localhost:8317/v1`.
 
 ### Antigravity Gemini
 

@@ -188,14 +188,14 @@ func accountsCmd() *cobra.Command {
 			if result.TotalAccounts == 0 {
 				fmt.Println("No authenticated accounts")
 				fmt.Println("\nUse 'vibeconde login <service>' to add an account")
-				fmt.Println("Available services: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai")
+				fmt.Println("Available services: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, meta, zai")
 				return nil
 			}
 
 			fmt.Printf("Authenticated Accounts (%d total)\n", result.TotalAccounts)
 			fmt.Println(strings.Repeat("-", 50))
 
-			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "zai"} {
+			for _, svc := range []string{"claude", "codex", "github-copilot", "gemini", "kimi", "qwen", "antigravity", "xai", "meta", "zai"} {
 				sa, ok := result.Services[svc]
 				if !ok || len(sa.Accounts) == 0 {
 					continue
@@ -239,6 +239,7 @@ func loginCmd() *cobra.Command {
   qwen        - Qwen (requires --email)
   antigravity - Antigravity (OAuth)
   xai         - xAI / Grok CLI (OAuth device flow; aliases: grok, xcli)
+  meta        - Meta / Muse Spark (OAuth; aliases: muse, muse-code, muse-spark)
   zai         - Z.AI GLM (requires --api-key)`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -249,10 +250,11 @@ func loginCmd() *cobra.Command {
 				"gemini": true, "kimi": true, "qwen": true,
 				"antigravity": true, "xai": true, "grok": true,
 				"xcli": true, "x-cli": true, "grok-cli": true,
+				"meta": true, "muse": true, "muse-code": true, "muse-spark": true,
 				"zai": true, "glm": true,
 			}
 			if !validServices[service] {
-				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, zai", service)
+				return fmt.Errorf("unknown service: %s\nAvailable: claude, codex, copilot, gemini, kimi, qwen, antigravity, xai, meta, zai", service)
 			}
 
 			if service == "qwen" && email == "" {
@@ -309,6 +311,7 @@ If multiple accounts exist, specify the account email/ID.`,
 				"gemini": true, "kimi": true, "qwen": true,
 				"antigravity": true, "xai": true, "grok": true,
 				"xcli": true, "x-cli": true, "grok-cli": true,
+				"meta": true, "muse": true, "muse-code": true, "muse-spark": true,
 				"zai": true,
 			}
 			if !validServices[service] {
@@ -336,6 +339,9 @@ If multiple accounts exist, specify the account email/ID.`,
 				}
 				if service == "grok" || service == "xcli" || service == "x-cli" || service == "grok-cli" {
 					svcKey = "xai"
+				}
+				if service == "muse" || service == "muse-code" || service == "muse-spark" {
+					svcKey = "meta"
 				}
 
 				sa, ok := accountsResult.Services[svcKey]
@@ -423,7 +429,7 @@ func providerCmd() *cobra.Command {
 
 	enableCmd := &cobra.Command{
 		Use:   "enable <provider>",
-		Short: "Enable a provider (claude, codex, gemini, kimi, qwen, github-copilot, antigravity, xai, zai, or custom id)",
+		Short: "Enable a provider (claude, codex, gemini, kimi, qwen, github-copilot, antigravity, xai, meta, zai, or custom id)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return setProviderEnabled(args[0], true)

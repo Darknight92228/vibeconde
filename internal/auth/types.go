@@ -18,6 +18,7 @@ const (
 	ServiceQwen        ServiceType = "qwen"
 	ServiceAntigravity ServiceType = "antigravity"
 	ServiceXAI         ServiceType = "xai"
+	ServiceMeta        ServiceType = "meta"
 	ServiceZAI         ServiceType = "zai"
 )
 
@@ -32,6 +33,7 @@ func AllServices() []ServiceType {
 		ServiceQwen,
 		ServiceAntigravity,
 		ServiceXAI,
+		ServiceMeta,
 		ServiceZAI,
 	}
 }
@@ -55,6 +57,8 @@ func (s ServiceType) DisplayName() string {
 		return "Antigravity"
 	case ServiceXAI:
 		return "xAI / Grok"
+	case ServiceMeta:
+		return "Meta / Muse"
 	case ServiceZAI:
 		return "Z.AI GLM"
 	default:
@@ -82,6 +86,8 @@ func (s ServiceType) LoginFlag() string {
 		return "-antigravity-login"
 	case ServiceXAI:
 		return "-xai-login"
+	case ServiceMeta:
+		return "-meta-login"
 	case ServiceZAI:
 		return ""
 	default:
@@ -108,6 +114,8 @@ func ParseServiceType(s string) (ServiceType, bool) {
 		return ServiceAntigravity, true
 	case "xai", "grok", "x-cli", "xcli", "grok-cli":
 		return ServiceXAI, true
+	case "meta", "muse", "muse-code", "muse-spark":
+		return ServiceMeta, true
 	case "zai", "z.ai", "glm":
 		return ServiceZAI, true
 	default:

@@ -223,8 +223,12 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 		}
 	}
 
-	// xAI / Grok CLI device flow — wait for verification URL / user_code
-	if opts.Service == ServiceXAI {
+	// xAI / Grok and Meta / Muse device flows — wait for verification URL / user_code
+	if opts.Service == ServiceXAI || opts.Service == ServiceMeta {
+		name, extractVerifyURL := opts.Service.DisplayName(), extractXAIVerifyURL
+		if opts.Service == ServiceMeta {
+			extractVerifyURL = extractMetaVerifyURL
+		}
 		deadline := time.Now().Add(8 * time.Second)
 		var code, verifyURL string
 		for time.Now().Before(deadline) {
@@ -232,20 +236,21 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 			output = outputBuf.String()
 			outputMu.Unlock()
 			code = extractXAIUserCode(output)
-			verifyURL = extractXAIVerifyURL(output)
-			if code != "" || verifyURL != "" {
+			verifyURL = extractVerifyURL(output)
+			// Meta has no URL fallback and prints the URL before the code.
+			if (code != "" && verifyURL != "") || (opts.Service == ServiceXAI && (code != "" || verifyURL != "")) {
 				break
 			}
 			time.Sleep(250 * time.Millisecond)
 		}
-		if verifyURL == "" && code != "" {
+		if opts.Service == ServiceXAI && verifyURL == "" && code != "" {
 			verifyURL = "https://accounts.x.ai/oauth2/device?user_code=" + code
 		}
 		if code != "" || verifyURL != "" {
 			if code != "" {
 				copyToClipboard(code)
 			}
-			msg := "xAI / Grok authentication started.\n\n"
+			msg := name + " authentication started.\n\n"
 			if verifyURL != "" {
 				msg += "Open this URL in your browser:\n" + verifyURL + "\n\n"
 			}
@@ -262,7 +267,7 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 		}
 		return &LoginResult{
 			Success:    true,
-			Message:    "xAI / Grok authentication started.\n\nWaiting for device code…\nIf no URL appears, check daemon logs: vibeconde logs -f",
+			Message:    name + " authentication started.\n\nWaiting for device code…\nIf no URL appears, check daemon logs: vibeconde logs -f",
 			InProgress: true,
 		}, nil
 	}
@@ -369,6 +374,12 @@ func extractXAIUserCode(output string) string {
 // extractXAIVerifyURL extracts the xAI device verification URL from login output.
 func extractXAIVerifyURL(output string) string {
 	re := regexp.MustCompile(`https://accounts\.x\.ai/oauth2/device\?user_code=[A-Z0-9-]+`)
+	return re.FindString(output)
+}
+
+// extractMetaVerifyURL extracts the Meta device verification URL from login output.
+func extractMetaVerifyURL(output string) string {
+	re := regexp.MustCompile(`https://auth\.meta\.com/oauth/device/\S*`)
 	return re.FindString(output)
 }
 

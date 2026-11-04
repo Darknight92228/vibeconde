@@ -63,6 +63,7 @@ func TestLoginFlagsMatchBundledBinary(t *testing.T) {
 		auth.ServiceKimi,
 		auth.ServiceAntigravity,
 		auth.ServiceXAI,
+		auth.ServiceMeta,
 	}
 	for _, svc := range required {
 		flag := svc.LoginFlag()

@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.7**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.8**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -26,6 +26,7 @@ Your AI Tool  →  VibeConde (localhost:8317)  →  Your Subscriptions
 - Anthropic: Opus 5.5 (current) and Opus 5 / Sonnet 5 / Fable 5.1 (one gen back) via CLIProxyAPI **8.0.54**. Older than Opus 5 is not recommended.
 - Codex: GPT-6 Astra / Sol / Luna (current) and GPT-5.6 Sol / Terra / Luna (one gen back). Older than GPT-5.6 is not recommended.
 - xAI: Grok 4.7 (main) and Grok 4.6 (one gen back); `grok-4.7-build-fast` as a cheap sub-agent.
+- Meta: Muse Spark 1.3 (`muse-spark-1.3`, 1M context) via `vibeconde login meta`.
 - Extended thinking suffixes: Opus 5 / Fable 5 → adaptive `thinking.type`
 - Copilot model aliases and multi-provider routing
 - Multi-account support with round-robin distribution
@@ -64,7 +65,7 @@ INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknigh
 INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 
 # Install a specific version
-VERSION=v0.1.7 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+VERSION=v0.1.8 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
 ```
 
 **Uninstall:**
@@ -180,6 +181,9 @@ vibeconde login kimi
 vibeconde login antigravity
 vibeconde login xai
 # aliases also work: vibeconde login grok
+
+# Meta / Muse Spark (device flow: prints a URL and a code)
+vibeconde login meta
 vibeconde login zai --api-key YOUR_ZAI_KEY
 # Existing Copilot / Gemini / Qwen auth files in ~/.cli-proxy-api still work.
 # CLIProxyAPI 7.3 dropped those login flags; new logins for them are not in this binary.
@@ -240,6 +244,7 @@ providers:
     github-copilot: true
     antigravity: true
     xai: true
+    meta: true
     zai: true
 
 # Optional: route Claude requests via Vercel AI Gateway
@@ -350,6 +355,11 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.8
+
+- Add Meta as a provider: `vibeconde login meta` (aliases `muse`, `muse-code`, `muse-spark`), tray entry, provider toggle. Latest model is `muse-spark-1.3`.
+- Show the Meta device-flow URL and code at login, sharing the xAI device-flow handling.
 
 ### v0.1.7
 
