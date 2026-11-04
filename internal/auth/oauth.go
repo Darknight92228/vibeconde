@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"context"
 	"fmt"
-	"io"
 	"log"
 	"os"
 	"os/exec"
@@ -35,7 +34,12 @@ type LoginManager struct {
 	mu            sync.Mutex
 	activeProcess *exec.Cmd
 	cancelFunc    context.CancelFunc
+	exited        chan struct{} // closed once activeProcess has been reaped
 }
+
+// loginPromptTimeout bounds how long StartLogin waits for the backend to print
+// the login URL. Device flows need a network round trip before they can print.
+const loginPromptTimeout = 15 * time.Second
 
 // NewLoginManager creates a new login manager.
 func NewLoginManager() *LoginManager {
@@ -47,10 +51,12 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 	lm.mu.Lock()
 	defer lm.mu.Unlock()
 
-	// Cancel any existing login process
+	// Cancel any existing login process and let it release its callback port
 	if lm.cancelFunc != nil {
 		lm.cancelFunc()
+		<-lm.exited
 		lm.activeProcess = nil
+		lm.cancelFunc = nil
 	}
 
 	binaryPath := config.BinaryPath()
@@ -72,10 +78,7 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 	args := []string{"--config", configPath, opts.Service.LoginFlag()}
 
 	ctx, cancel := context.WithCancel(context.Background())
-	lm.cancelFunc = cancel
-
 	cmd := exec.CommandContext(ctx, binaryPath, args...)
-	lm.activeProcess = cmd
 
 	// Set up pipes
 	stdin, err := cmd.StdinPipe()
@@ -90,11 +93,8 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 		return nil, fmt.Errorf("failed to create stdout pipe: %w", err)
 	}
 
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		cancel()
-		return nil, fmt.Errorf("failed to create stderr pipe: %w", err)
-	}
+	// Share one pipe so stderr is read as it arrives, in order with stdout.
+	cmd.Stderr = cmd.Stdout
 
 	// Start the process
 	log.Printf("[Auth] Starting login: %s %s", binaryPath, strings.Join(args, " "))
@@ -103,12 +103,20 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 		return nil, fmt.Errorf("failed to start login process: %w", err)
 	}
 
+	exited := make(chan struct{})
+	lm.activeProcess, lm.cancelFunc, lm.exited = cmd, cancel, exited
+
 	// Capture output
 	var outputBuf strings.Builder
 	var outputMu sync.Mutex
+	readOutput := func() string {
+		outputMu.Lock()
+		defer outputMu.Unlock()
+		return outputBuf.String()
+	}
 
 	go func() {
-		scanner := bufio.NewScanner(io.MultiReader(stdout, stderr))
+		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
 			line := scanner.Text()
 			log.Printf("[Auth] Output: %s", line)
@@ -116,6 +124,24 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 			outputBuf.WriteString(line)
 			outputBuf.WriteString("\n")
 			outputMu.Unlock()
+		}
+
+		// Wait closes the pipe, so it must follow the last read.
+		err := cmd.Wait()
+		// Signal before taking lm.mu: StartLogin holds it while waiting on exited.
+		close(exited)
+
+		lm.mu.Lock()
+		if lm.activeProcess == cmd {
+			lm.activeProcess = nil
+			lm.cancelFunc = nil
+		}
+		lm.mu.Unlock()
+
+		if err != nil {
+			log.Printf("[Auth] Login process exited with error: %v", err)
+		} else {
+			log.Printf("[Auth] Login process completed successfully")
 		}
 	}()
 
@@ -152,149 +178,66 @@ func (lm *LoginManager) StartLogin(opts LoginOptions) (*LoginResult, error) {
 				}
 			}()
 		}
-
-	case ServiceCopilot:
-		// For Copilot, we need to capture the device code
-		go func() {
-			// Wait a bit for output
-			time.Sleep(2 * time.Second)
-
-			outputMu.Lock()
-			output := outputBuf.String()
-			outputMu.Unlock()
-
-			// Extract device code
-			code := extractDeviceCode(output)
-			if code != "" {
-				log.Printf("[Auth] Copilot device code: %s", code)
-				// Copy to clipboard
-				copyToClipboard(code)
-			}
-		}()
-
-	case ServiceXAI:
-		// xAI Grok CLI uses device authorization; surface user_code when printed
-		go func() {
-			time.Sleep(2 * time.Second)
-			outputMu.Lock()
-			output := outputBuf.String()
-			outputMu.Unlock()
-			code := extractXAIUserCode(output)
-			if code != "" {
-				log.Printf("[Auth] xAI user code: %s", code)
-				copyToClipboard(code)
-			}
-		}()
 	}
 
-	// Wait for process in background
-	go func() {
-		err := cmd.Wait()
-		lm.mu.Lock()
-		lm.activeProcess = nil
-		lm.cancelFunc = nil
-		lm.mu.Unlock()
+	// Wait until the backend prints what the user needs, exits, or stalls.
+	name := opts.Service.DisplayName()
+	needsCode := opts.Service.usesDeviceCode()
+	deadline := time.After(loginPromptTimeout)
+	poll := time.NewTicker(100 * time.Millisecond)
+	defer poll.Stop()
 
-		if err != nil {
-			log.Printf("[Auth] Login process exited with error: %v", err)
-		} else {
-			log.Printf("[Auth] Login process completed successfully")
+	var loginURL, code string
+	for waiting := true; waiting; {
+		select {
+		case <-exited:
+			waiting = false
+		case <-deadline:
+			waiting = false
+		case <-poll.C:
 		}
-	}()
-
-	// Wait briefly to check if process started successfully
-	time.Sleep(500 * time.Millisecond)
-
-	outputMu.Lock()
-	output := outputBuf.String()
-	outputMu.Unlock()
-
-	// Check if it's a Copilot login and extract device code
-	if opts.Service == ServiceCopilot {
-		code := extractDeviceCode(output)
-		if code != "" {
-			copyToClipboard(code)
-			return &LoginResult{
-				Success:    true,
-				Message:    fmt.Sprintf("Browser opened for GitHub authentication.\n\nDevice code copied to clipboard: %s\n\nPaste it in your browser to complete authentication.", code),
-				DeviceCode: code,
-				InProgress: true,
-			}, nil
+		output := readOutput()
+		loginURL = extractLoginURL(output)
+		if needsCode {
+			code = extractUserCode(output)
+		}
+		if loginURL != "" && (code != "" || !needsCode) {
+			waiting = false
 		}
 	}
 
-	// xAI / Grok and Meta / Muse device flows — wait for verification URL / user_code
-	if opts.Service == ServiceXAI || opts.Service == ServiceMeta {
-		name, extractVerifyURL := opts.Service.DisplayName(), extractXAIVerifyURL
-		if opts.Service == ServiceMeta {
-			extractVerifyURL = extractMetaVerifyURL
-		}
-		deadline := time.Now().Add(8 * time.Second)
-		var code, verifyURL string
-		for time.Now().Before(deadline) {
-			outputMu.Lock()
-			output = outputBuf.String()
-			outputMu.Unlock()
-			code = extractXAIUserCode(output)
-			verifyURL = extractVerifyURL(output)
-			// Meta has no URL fallback and prints the URL before the code.
-			if (code != "" && verifyURL != "") || (opts.Service == ServiceXAI && (code != "" || verifyURL != "")) {
-				break
-			}
-			time.Sleep(250 * time.Millisecond)
-		}
-		if opts.Service == ServiceXAI && verifyURL == "" && code != "" {
-			verifyURL = "https://accounts.x.ai/oauth2/device?user_code=" + code
-		}
-		if code != "" || verifyURL != "" {
-			if code != "" {
-				copyToClipboard(code)
-			}
-			msg := name + " authentication started.\n\n"
-			if verifyURL != "" {
-				msg += "Open this URL in your browser:\n" + verifyURL + "\n\n"
-			}
-			if code != "" {
-				msg += "User code: " + code + " (copied to clipboard if available)\n\n"
-			}
-			msg += "Approve the login, then run: vibeconde accounts"
-			return &LoginResult{
-				Success:    true,
-				Message:    msg,
-				DeviceCode: code,
-				InProgress: true,
-			}, nil
+	if loginURL == "" {
+		output := strings.TrimSpace(readOutput())
+		select {
+		case <-exited:
+			return nil, fmt.Errorf("%s login exited before printing a URL:\n%s", name, output)
+		default:
 		}
 		return &LoginResult{
 			Success:    true,
-			Message:    name + " authentication started.\n\nWaiting for device code…\nIf no URL appears, check daemon logs: vibeconde logs -f",
+			Message:    name + " login started, but no URL has appeared yet.\n\nBackend output so far:\n" + output,
 			InProgress: true,
 		}, nil
 	}
 
-	// Check if browser was opened
-	if strings.Contains(output, "Opening browser") || strings.Contains(output, "Attempting to open URL") {
-		return &LoginResult{
-			Success:    true,
-			Message:    "Browser opened for authentication.\n\nPlease complete the login in your browser.",
-			InProgress: true,
-		}, nil
+	if code != "" {
+		copyToClipboard(code)
 	}
-
-	// If process is still running, assume it's working
-	if cmd.Process != nil && cmd.ProcessState == nil {
-		return &LoginResult{
-			Success:    true,
-			Message:    "Authentication started.\n\nPlease complete the login in your browser.",
-			InProgress: true,
-		}, nil
-	}
-
 	return &LoginResult{
 		Success:    true,
-		Message:    "Authentication process started.",
+		Message:    loginMessage(name, loginURL, code),
+		DeviceCode: code,
 		InProgress: true,
 	}, nil
+}
+
+// loginMessage is the text shown to the user once the login URL is known.
+func loginMessage(name, loginURL, code string) string {
+	msg := name + " authentication started.\n\nOpen this URL in your browser:\n" + loginURL + "\n\n"
+	if code != "" {
+		msg += "User code: " + code + " (copied to clipboard if available)\n\n"
+	}
+	return msg + "Approve the login, then run: vibeconde accounts"
 }
 
 // CancelLogin cancels any active login process.
@@ -333,28 +276,20 @@ func (lm *LoginManager) getConfigPath() string {
 	return bundledConfig
 }
 
-// extractDeviceCode extracts the GitHub device code from Copilot login output.
-func extractDeviceCode(output string) string {
-	// Look for patterns like "enter the code: XXXX-XXXX" or "code: XXXX-XXXX"
-	patterns := []string{
-		`enter the code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})`,
-		`code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})`,
-		`([A-Z0-9]{4}-[A-Z0-9]{4})`,
+// usesDeviceCode reports whether the service's login shows a code the user
+// must confirm. Others must not be searched for one: their OAuth URLs carry
+// random strings that can look like a code.
+func (s ServiceType) usesDeviceCode() bool {
+	switch s {
+	case ServiceCopilot, ServiceKimi, ServiceXAI, ServiceMeta:
+		return true
+	default:
+		return false
 	}
-
-	for _, pattern := range patterns {
-		re := regexp.MustCompile(pattern)
-		matches := re.FindStringSubmatch(output)
-		if len(matches) >= 2 {
-			return matches[1]
-		}
-	}
-
-	return ""
 }
 
-// extractXAIUserCode extracts the xAI device-flow user_code from login output.
-func extractXAIUserCode(output string) string {
+// extractUserCode extracts the device-flow user code from login output.
+func extractUserCode(output string) string {
 	patterns := []string{
 		`(?i)user[_ ]?code[:\s=]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
 		`(?i)enter (?:this )?code[:\s]+([A-Z0-9]{4,}-?[A-Z0-9]{0,4})`,
@@ -371,16 +306,21 @@ func extractXAIUserCode(output string) string {
 	return ""
 }
 
-// extractXAIVerifyURL extracts the xAI device verification URL from login output.
-func extractXAIVerifyURL(output string) string {
-	re := regexp.MustCompile(`https://accounts\.x\.ai/oauth2/device\?user_code=[A-Z0-9-]+`)
-	return re.FindString(output)
-}
+var loginURLPattern = regexp.MustCompile(`https://\S+`)
 
-// extractMetaVerifyURL extracts the Meta device verification URL from login output.
-func extractMetaVerifyURL(output string) string {
-	re := regexp.MustCompile(`https://auth\.meta\.com/oauth/device/\S*`)
-	return re.FindString(output)
+// extractLoginURL returns the first URL the backend printed for the user.
+// Every provider prints one, so this needs no per-service format. Lines
+// starting with "[" are backend log entries, not prompts.
+func extractLoginURL(output string) string {
+	for _, line := range strings.Split(output, "\n") {
+		if strings.HasPrefix(line, "[") {
+			continue
+		}
+		if url := loginURLPattern.FindString(line); url != "" {
+			return url
+		}
+	}
+	return ""
 }
 
 // copyToClipboard copies text to the system clipboard.

@@ -48,21 +48,3 @@ func TestBackendDefinesFlag(t *testing.T) {
 		t.Error("missing binary should not count as probed")
 	}
 }
-
-func TestMetaDeviceFlowExtraction(t *testing.T) {
-	output := `Starting Meta (Muse) authentication...
-
-To authenticate, please visit:
-https://auth.meta.com/oauth/device/?code=abc123
-
-Then enter this code: PWMQ-GXPX
-
-Waiting for authorization...
-`
-	if got, want := extractMetaVerifyURL(output), "https://auth.meta.com/oauth/device/?code=abc123"; got != want {
-		t.Errorf("url = %q, want %q", got, want)
-	}
-	if got, want := extractXAIUserCode(output), "PWMQ-GXPX"; got != want {
-		t.Errorf("code = %q, want %q", got, want)
-	}
-}
