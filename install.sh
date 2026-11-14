@@ -5,14 +5,15 @@
 #
 # Options (via environment variables):
 #   INSTALL_DIR     - Installation directory (default: ~/.local/bin)
-#   INSTALL_SYSTEMD - Install systemd user service (default: true)
+#   INSTALL_SYSTEMD - Run as a background service: ask, true or false (default: ask)
 #   VERSION         - Specific version to install (default: latest)
 #
 set -euo pipefail
 
 REPO="Darknight92228/vibeconde"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
-INSTALL_SYSTEMD="${INSTALL_SYSTEMD:-true}"
+INSTALL_SYSTEMD="${INSTALL_SYSTEMD:-ask}"
+VIBECONDE_UPDATE="${VIBECONDE_UPDATE:-}"
 VERSION="${VERSION:-latest}"
 
 # Colors for output
@@ -124,41 +125,120 @@ download_release() {
     fi
 }
 
-# Install systemd user service
-install_systemd_service() {
-    local systemd_dir="${HOME}/.config/systemd/user"
-    
-    if ! command -v systemctl &> /dev/null; then
-        warn "systemctl not found, skipping systemd service installation"
-        return
+SERVICE_FILE="${HOME}/.config/systemd/user/vibeconde.service"
+
+# Ask a yes/no question on the terminal, even when piped from curl.
+# Returns 0 for yes (the default), 1 for no, 2 when there is no terminal.
+ask_yes() {
+    local reply
+    ( : < /dev/tty ) 2> /dev/null || return 2
+    printf "%b" "${BLUE}?${NC} $1 [Y/n] " > /dev/tty
+    read -r reply < /dev/tty || reply=""
+    [[ -z "$reply" || "$reply" =~ ^[Yy] ]] && return 0
+    return 1
+}
+
+# systemctl --user needs the user's own session bus, which "su" does not give.
+systemd_user_available() {
+    command -v systemctl &> /dev/null && systemctl --user show-environment &> /dev/null
+}
+
+# Without lingering, systemd stops user services when the user logs out.
+enable_linger() {
+    local user
+    user=$(id -un)
+    [[ "$(loginctl show-user "$user" -p Linger --value 2> /dev/null)" == "yes" ]] && return 0
+    loginctl enable-linger "$user" 2> /dev/null && return 0
+    if command -v sudo &> /dev/null && ( : < /dev/tty ) 2> /dev/null; then
+        info "Keeping the service running after logout needs sudo:"
+        sudo loginctl enable-linger "$user" < /dev/tty && return 0
     fi
-    
-    mkdir -p "$systemd_dir"
-    
-    cat > "${systemd_dir}/vibeconde.service" << EOF
+    warn "Could not enable lingering, so the service stops when you log out."
+    echo "    Ask an admin to run: sudo loginctl enable-linger ${user}"
+}
+
+write_service_file() {
+    mkdir -p "$(dirname "$SERVICE_FILE")"
+    cat > "$SERVICE_FILE" << EOF
 [Unit]
 Description=VibeConde - AI Service Proxy
-After=network.target
+Documentation=https://github.com/${REPO}
+After=network-online.target
 
 [Service]
 Type=simple
 ExecStart=${INSTALL_DIR}/vibeconded
-Restart=on-failure
+# Always restart: the daemon also exits when its bind address is not up yet
+# (for example a Docker bridge IP right after boot).
+Restart=always
 RestartSec=5
 
 [Install]
 WantedBy=default.target
 EOF
-    
-    success "Installed systemd user service"
-    
-    # Reload systemd
-    systemctl --user daemon-reload 2>/dev/null || true
-    
+}
+
+# Install, enable and (re)start the background service.
+setup_service() {
+    if ! systemd_user_available; then
+        if [[ -f "$SERVICE_FILE" ]]; then
+            # Killing the daemon here would fight the service, so leave the
+            # restart to a session that can reach systemd.
+            write_service_file
+            warn "No systemd user session, so the service was not restarted."
+            echo "    Log in as $(id -un) directly (for example over SSH, not with su) and run:"
+            echo "    systemctl --user daemon-reload && systemctl --user restart vibeconde"
+            return 0
+        fi
+        warn "No systemd user session, so the background service was not set up."
+        echo "    Log in as $(id -un) directly (for example over SSH, not with su) and run the installer again."
+        return 1
+    fi
+
+    info "Setting up the background service..."
+    write_service_file
+    systemctl --user daemon-reload
+    enable_linger
+
+    # A daemon started by hand would block the service's own instance.
+    local uid
+    uid=$(id -u)
+    if ! systemctl --user is-active --quiet vibeconde && pgrep -x -u "$uid" vibeconded > /dev/null; then
+        pkill -x -u "$uid" vibeconded || true
+        for _ in {1..60}; do
+            pgrep -x -u "$uid" vibeconded > /dev/null || break
+            sleep 0.25
+        done
+    fi
+
+    systemctl --user enable vibeconde 2> /dev/null
+    systemctl --user restart vibeconde
+    sleep 2
+    if systemctl --user is-active --quiet vibeconde; then
+        success "VibeConde is running in the background and starts on boot"
+    else
+        warn "The service did not start. Check: journalctl --user -u vibeconde -n 50"
+    fi
+}
+
+# Decide whether to run as a service. An existing service is always kept and
+# refreshed, so updates never ask again.
+want_service() {
+    [[ "$INSTALL_SYSTEMD" == "false" ]] && return 1
+    [[ -f "$SERVICE_FILE" || "$INSTALL_SYSTEMD" == "true" ]] && return 0
+
     echo ""
-    info "To enable and start VibeConde:"
-    echo "    systemctl --user enable vibeconde"
-    echo "    systemctl --user start vibeconde"
+    local rc=0
+    ask_yes "Run VibeConde as a background service that starts on boot and keeps running after you log out?" || rc=$?
+    case $rc in
+        0) return 0 ;;
+        2)
+            info "No terminal to ask on, so no background service was set up."
+            echo "    To add it, run the installer with INSTALL_SYSTEMD=true"
+            return 1
+            ;;
+        *) return 1 ;;
+    esac
 }
 
 # Restart a running daemon so the update takes effect. "vibeconde stop" only
@@ -198,8 +278,13 @@ check_path() {
 # Main
 main() {
     echo ""
-    echo "  VibeConde Installer"
-    echo "  ====================="
+    if [[ -n "$VIBECONDE_UPDATE" ]]; then
+        echo "  VibeConde Updater"
+        echo "  ================="
+    else
+        echo "  VibeConde Installer"
+        echo "  ====================="
+    fi
     echo ""
     
     local os=$(detect_os)
@@ -224,16 +309,21 @@ main() {
     
     success "Installed vibeconde and vibeconded to ${INSTALL_DIR}"
     
-    # Install systemd service if requested
-    if [[ "$INSTALL_SYSTEMD" == "true" ]]; then
-        install_systemd_service
+    # Run as a background service, or restart a daemon started by hand
+    if want_service; then
+        setup_service || restart_daemon "$version"
+    else
+        restart_daemon "$version"
     fi
-    
-    restart_daemon "$version"
-    
+
     check_path
     
     echo ""
+    if [[ -n "$VIBECONDE_UPDATE" ]]; then
+        success "Updated to ${version}"
+        echo ""
+        return
+    fi
     success "Installation complete!"
     echo ""
     echo "Quick start:"

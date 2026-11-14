@@ -120,6 +120,14 @@ func (d *Daemon) Run() error {
 	}
 	defer d.removePIDFile()
 
+	// Start the ThinkingProxy (HTTP proxy on port 8317) first. Failing here
+	// exits non-zero so a service manager retries; a bind address such as a
+	// Docker bridge IP may not exist yet right after boot.
+	if err := d.thinkingProxy.Start(); err != nil {
+		return fmt.Errorf("failed to start thinking proxy: %w", err)
+	}
+	defer d.thinkingProxy.Stop()
+
 	d.mu.Lock()
 	d.running = true
 	d.startTime = time.Now()
@@ -142,12 +150,6 @@ func (d *Daemon) Run() error {
 		log.Printf("Warning: Failed to start proxy process: %v", err)
 		// Continue running - user can start manually
 	}
-
-	// Start the ThinkingProxy (HTTP proxy on port 8317)
-	if err := d.thinkingProxy.Start(); err != nil {
-		log.Printf("Warning: Failed to start thinking proxy: %v", err)
-	}
-	defer d.thinkingProxy.Stop()
 
 	log.Printf("VibeConde daemon started (version %s)", Version)
 	log.Printf("  ThinkingProxy: http://127.0.0.1:%d", d.cfg.Server.ProxyPort)

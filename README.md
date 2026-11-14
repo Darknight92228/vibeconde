@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.10**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.11**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -55,19 +55,28 @@ This will:
 - Download the latest release for your architecture (`vibeconde-linux-amd64.tar.gz` or `vibeconde-linux-arm64.tar.gz`)
 - Install `vibeconde` and `vibeconded` to `~/.local/bin`
 - Install `cli-proxy-api-plus` under `~/.local/share/vibeconde/bin/`
-- Set up a systemd user service (`vibeconde.service`)
+- Ask whether to run VibeConde as a background service. On yes it creates and starts a systemd user service (`vibeconde.service`) that starts on boot, keeps running after you log out, and restarts if it stops
 
 **Options:**
 ```bash
 # Custom install location
-INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | INSTALL_DIR=/usr/local/bin bash
 
-# Skip systemd service setup
-INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+# Set up the background service without asking (or INSTALL_SYSTEMD=false to skip it)
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | INSTALL_SYSTEMD=true bash
 
 # Install a specific version
-VERSION=v0.1.10 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | VERSION=v0.1.11 bash
 ```
+
+Run the installer as the user who will own VibeConde, logged in directly (for example over SSH, not with `su`), so it can reach that user's systemd. Keeping the service running after logout needs lingering; the installer enables it and asks for `sudo` only if needed.
+
+**Update:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/update.sh | bash
+```
+
+Installs the latest release only if it is newer, keeps your config and logins, and restarts the daemon or service. Use `| VERSION=v0.1.11 bash` for a specific version or `| FORCE=true bash` to reinstall.
 
 **Uninstall:**
 ```bash
@@ -95,7 +104,7 @@ Inside the container:
 apt-get update && apt-get install -y curl ca-certificates
 
 # Skip systemd inside containers (no user session bus)
-INSTALL_SYSTEMD=false curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | INSTALL_SYSTEMD=false bash
 
 export PATH="$HOME/.local/bin:$PATH"
 vibeconde version
@@ -146,6 +155,8 @@ make install PREFIX=$HOME/.local
 | `cli-proxy-api-plus` | Proxy backend (CLIProxyAPI), under `$PREFIX/share/vibeconde/bin/` or `~/.local/share/vibeconde/bin/` |
 
 ### Systemd Service (Optional)
+
+`install.sh` sets this up for you. For a source build:
 
 ```bash
 # Install the systemd user service
@@ -379,6 +390,13 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.11
+
+- `install.sh` asks whether to run VibeConde as a background service. On yes it creates, enables and starts the systemd user service, enables lingering so it survives logout and reboot, and replaces a daemon started by hand. An existing service is refreshed on every install or update without asking.
+- New `update.sh` updates to the latest release (or `VERSION`), skips the download when already current, and restarts the daemon or service.
+- The service restarts on any exit (`Restart=always`), and the daemon now exits when it cannot listen on its bind address instead of running without the proxy. A bind address that appears late, such as a Docker bridge IP after boot, is picked up on the next restart.
+- `install.sh` finds the latest version from the `releases/latest` redirect instead of the GitHub API, so installs from shared servers no longer fail with `403`.
 
 ### v0.1.10
 

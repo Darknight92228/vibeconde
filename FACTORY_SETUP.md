@@ -95,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.10
+  Version: v0.1.11
 ```
 
 ## Step 3: Connect Your Accounts

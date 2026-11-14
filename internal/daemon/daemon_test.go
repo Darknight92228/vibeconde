@@ -2,6 +2,8 @@ package daemon
 
 import (
 	"encoding/json"
+	"errors"
+	"os"
 	"testing"
 	"time"
 
@@ -588,5 +590,32 @@ func TestShutdown(t *testing.T) {
 	}
 	if procMgr.running {
 		t.Error("process should be stopped after shutdown")
+	}
+}
+
+// A proxy that cannot listen (for example a bind address that is not up yet)
+// must make Run fail, so a service manager restarts the daemon, and nothing
+// else may have been started.
+func TestRunFailsWhenProxyCannotListen(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+
+	procMgr := &mockProcessManager{}
+	ipcSrv := &mockIPCServer{}
+	d := NewWithDeps(config.Default(), Deps{
+		ProcessMgr: procMgr,
+		Proxy:      &mockProxy{startErr: errors.New("cannot assign requested address")},
+		IPCServer:  ipcSrv,
+		AuthMgr:    &mockAuthManager{},
+		LoginMgr:   &mockLoginManager{},
+	})
+
+	if err := d.Run(); err == nil {
+		t.Fatal("Run succeeded although the proxy could not listen")
+	}
+	if procMgr.running || ipcSrv.running {
+		t.Error("backend or IPC server started although the proxy could not listen")
+	}
+	if _, err := os.Stat(config.PIDFile()); !os.IsNotExist(err) {
+		t.Errorf("PID file left behind: %v", err)
 	}
 }

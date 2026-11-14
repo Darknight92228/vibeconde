@@ -6,7 +6,9 @@ After=network.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/vibeconded
-Restart=on-failure
+# Always restart: the daemon also exits when its bind address is not up yet
+# (for example a Docker bridge IP right after boot).
+Restart=always
 RestartSec=5
 
 # Environment
