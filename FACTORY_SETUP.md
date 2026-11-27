@@ -70,7 +70,7 @@ install -m 755 vibeconde vibeconded ~/.local/bin/
 install -m 755 cli-proxy-api-plus ~/.local/share/vibeconde/bin/
 ```
 
-Ensure `~/.local/bin` is on your `PATH`.
+Ensure `~/.local/bin` is on your `PATH` (`install.sh` adds it to `~/.bashrc` automatically; for a manual install, add `export PATH="$PATH:$HOME/.local/bin"` yourself).
 
 ## Step 2: Start the Daemon
 
@@ -95,7 +95,7 @@ Status: Running
   PID: 12345
   Proxy Port: 8317
   Backend Port: 8318
-  Version: v0.1.12
+  Version: v0.1.13
 ```
 
 ## Step 3: Connect Your Accounts

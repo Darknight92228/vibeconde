@@ -7,6 +7,7 @@
 #   INSTALL_DIR     - Installation directory (default: ~/.local/bin)
 #   INSTALL_SYSTEMD - Run as a background service: ask, true or false (default: ask)
 #   VERSION         - Specific version to install (default: latest)
+#   MODIFY_PATH     - Add INSTALL_DIR to PATH in ~/.bashrc / ~/.zshrc (default: true)
 #
 set -euo pipefail
 
@@ -15,6 +16,7 @@ INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 INSTALL_SYSTEMD="${INSTALL_SYSTEMD:-ask}"
 VIBECONDE_UPDATE="${VIBECONDE_UPDATE:-}"
 VERSION="${VERSION:-latest}"
+MODIFY_PATH="${MODIFY_PATH:-true}"
 
 # Colors for output
 RED='\033[0;31m'
@@ -262,16 +264,41 @@ restart_daemon() {
     fi
 }
 
-# Check if install dir is in PATH
-check_path() {
-    if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
-        echo ""
-        warn "${INSTALL_DIR} is not in your PATH"
-        echo ""
-        echo "Add it to your shell profile:"
-        echo "    echo 'export PATH=\"\$PATH:${INSTALL_DIR}\"' >> ~/.bashrc"
-        echo "    # or for zsh:"
-        echo "    echo 'export PATH=\"\$PATH:${INSTALL_DIR}\"' >> ~/.zshrc"
+PATH_BEGIN="# >>> vibeconde >>>"
+PATH_END="# <<< vibeconde <<<"
+
+# Add the install dir to PATH in ~/.bashrc and ~/.zshrc, once. In ~/.bashrc the
+# block goes first, ahead of the usual "return if not interactive" check, so
+# commands run over plain `ssh host vibeconde ...` find it too.
+setup_path() {
+    [[ "$MODIFY_PATH" == "false" ]] && return
+    [[ ":$PATH:" == *":$INSTALL_DIR:"* ]] && return
+
+    local block
+    block=$(printf '%s\ncase ":$PATH:" in *":%s:"*) ;; *) export PATH="$PATH:%s" ;; esac\n%s' \
+        "$PATH_BEGIN" "$INSTALL_DIR" "$INSTALL_DIR" "$PATH_END")
+    local shell_name="${SHELL##*/}" changed=()
+
+    if [[ -f "$HOME/.bashrc" || "$shell_name" == "bash" ]]; then
+        if ! grep -qF "$PATH_BEGIN" "$HOME/.bashrc" 2> /dev/null; then
+            local tmp
+            tmp=$(mktemp)
+            { printf '%s\n\n' "$block"; cat "$HOME/.bashrc" 2> /dev/null || true; } > "$tmp"
+            cat "$tmp" > "$HOME/.bashrc"
+            rm -f "$tmp"
+            changed+=("~/.bashrc")
+        fi
+    fi
+    if [[ -f "$HOME/.zshrc" || "$shell_name" == "zsh" ]]; then
+        if ! grep -qF "$PATH_BEGIN" "$HOME/.zshrc" 2> /dev/null; then
+            printf '\n%s\n' "$block" >> "$HOME/.zshrc"
+            changed+=("~/.zshrc")
+        fi
+    fi
+
+    if (( ${#changed[@]} )); then
+        success "Added ${INSTALL_DIR} to PATH in ${changed[*]}"
+        echo "    Open a new terminal, or run: export PATH=\"\$PATH:${INSTALL_DIR}\""
     fi
 }
 
@@ -316,7 +343,7 @@ main() {
         restart_daemon "$version"
     fi
 
-    check_path
+    setup_path
     
     echo ""
     if [[ -n "$VIBECONDE_UPDATE" ]]; then

@@ -60,6 +60,15 @@ main() {
         systemctl --user daemon-reload 2>/dev/null || true
     fi
     
+    # Remove the PATH block added by install.sh
+    local rc
+    for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
+        if [[ -f "$rc" ]] && grep -qF "# >>> vibeconde >>>" "$rc"; then
+            info "Removing PATH entry from ${rc}..."
+            sed -i '/^# >>> vibeconde >>>$/,/^# <<< vibeconde <<<$/d' "$rc"
+        fi
+    done
+
     # Remove runtime files
     local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/vibeconde"
     if [[ -d "$runtime_dir" ]]; then

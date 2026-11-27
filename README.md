@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.12**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.13**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -66,17 +66,19 @@ curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/insta
 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | INSTALL_SYSTEMD=true bash
 
 # Install a specific version
-curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | VERSION=v0.1.12 bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | VERSION=v0.1.13 bash
 ```
 
 Run the installer as the user who will own VibeConde, logged in directly (for example over SSH, not with `su`), so it can reach that user's systemd. Keeping the service running after logout needs lingering; the installer enables it and asks for `sudo` only if needed.
+
+If `~/.local/bin` is not on your `PATH`, the installer adds it to `~/.bashrc` (and `~/.zshrc` for zsh users) once, so `vibeconde` works in new terminals and in commands run over SSH. Set `MODIFY_PATH=false` to skip this; the uninstaller removes it.
 
 **Update:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/update.sh | bash
 ```
 
-Installs the latest release only if it is newer, keeps your config and logins, and restarts the daemon or service. Use `| VERSION=v0.1.12 bash` for a specific version or `| FORCE=true bash` to reinstall.
+Installs the latest release only if it is newer, keeps your config and logins, and restarts the daemon or service. Use `| VERSION=v0.1.13 bash` for a specific version or `| FORCE=true bash` to reinstall.
 
 **Uninstall:**
 ```bash
@@ -390,6 +392,10 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.13
+
+- `install.sh` adds `~/.local/bin` to `PATH` in `~/.bashrc` (and `~/.zshrc` for zsh users) when it is missing, instead of only printing a warning. The `~/.bashrc` entry goes first, so commands run over plain `ssh host vibeconde ...` also find it. It is added once, skipped with `MODIFY_PATH=false`, and removed by `uninstall.sh`.
 
 ### v0.1.12
 
