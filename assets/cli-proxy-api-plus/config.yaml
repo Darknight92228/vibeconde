@@ -30,6 +30,14 @@ proxy-url: ""
 # Retry configuration
 request-retry: 3
 
+# Do not pause a credential after transient upstream errors (408/5xx, empty
+# stream, request buffer limit). With one login per provider, the default
+# 60-second pause makes every model on that provider return
+# "auth_unavailable" because of a single failed request.
+routing:
+  cooldown:
+    transient-error-cooldown-seconds: -1
+
 # Timeout for upstream provider requests
 # Default: 10m. Set to "0" to disable timeout.
 # Important for Extended Thinking requests which may take 5-10+ minutes.

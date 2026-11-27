@@ -49,4 +49,10 @@ func TestBundledClientVersionsSurviveComposition(t *testing.T) {
 	if ua := nested(t, root, "oauth", "providers", "codex", "header-defaults", "user-agent"); !strings.HasPrefix(ua, "codex-tui/0.") {
 		t.Errorf("codex user-agent = %q", ua)
 	}
+
+	// One failed request must not pause the only login for a provider.
+	cooldown, _ := root["routing"].(map[string]interface{})["cooldown"].(map[string]interface{})
+	if v, ok := cooldown["transient-error-cooldown-seconds"].(int); !ok || v != -1 {
+		t.Errorf("routing.cooldown.transient-error-cooldown-seconds = %v, want -1", cooldown["transient-error-cooldown-seconds"])
+	}
 }

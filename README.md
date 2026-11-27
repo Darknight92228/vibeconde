@@ -4,7 +4,7 @@
 
 > Looking for VibeProxy on Linux? This is it. **VibeConde** is a native Linux implementation of [VibeProxy](https://github.com/automazeio/vibeproxy) (macOS), providing the same functionality for Linux users.
 
-> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.11**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
+> ⚠️ **Beta Software**: VibeConde is currently in beta (**v0.1.12**). Some issues are expected. If you encounter problems, please [open an issue](https://github.com/Darknight92228/vibeconde/issues) — your feedback helps improve the project!
 
 ## What is this?
 
@@ -66,7 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/insta
 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | INSTALL_SYSTEMD=true bash
 
 # Install a specific version
-curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | VERSION=v0.1.11 bash
+curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/install.sh | VERSION=v0.1.12 bash
 ```
 
 Run the installer as the user who will own VibeConde, logged in directly (for example over SSH, not with `su`), so it can reach that user's systemd. Keeping the service running after logout needs lingering; the installer enables it and asks for `sudo` only if needed.
@@ -76,7 +76,7 @@ Run the installer as the user who will own VibeConde, logged in directly (for ex
 curl -fsSL https://raw.githubusercontent.com/Darknight92228/vibeconde/main/update.sh | bash
 ```
 
-Installs the latest release only if it is newer, keeps your config and logins, and restarts the daemon or service. Use `| VERSION=v0.1.11 bash` for a specific version or `| FORCE=true bash` to reinstall.
+Installs the latest release only if it is newer, keeps your config and logins, and restarts the daemon or service. Use `| VERSION=v0.1.12 bash` for a specific version or `| FORCE=true bash` to reinstall.
 
 **Uninstall:**
 ```bash
@@ -390,6 +390,10 @@ make run-daemon
 Go module: `github.com/Darknight92228/vibeconde`
 
 ## Changelog
+
+### v0.1.12
+
+- One failed request no longer blocks a whole provider. The bundled backend config sets `routing.cooldown.transient-error-cooldown-seconds: -1`, so a transient upstream error (408/5xx, or a request too large to buffer for a retry) no longer pauses the login for 60 seconds. With a single login, that pause made every model on the provider return `auth_unavailable` until it ended.
 
 ### v0.1.11
 
